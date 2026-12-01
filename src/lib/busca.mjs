@@ -66,3 +66,17 @@ export function ranquear(itens, consulta, lang = 'pt') {
     .filter(Boolean)
     .sort((a, b) => b.score - a.score || a.it.title.length - b.it.title.length);
 }
+
+/**
+ * Fontes a mostrar sob a resposta do Dentinho: das páginas que entraram no contexto
+ * (já em ordem de relevância), só as que a resposta CITA pelo título — no máximo 3.
+ * Se a resposta não cita nenhuma, mostra a mais relevante.
+ * paginas = [{ title, href }], sem repetição.
+ */
+export function fontesCitadas(paginas, resposta, max = 3) {
+  const texto = normalizar(resposta);
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const citadas = paginas.filter((p) =>
+    new RegExp('(?<![a-z0-9])' + esc(normalizar(p.title)) + '(?![a-z0-9])').test(texto));
+  return (citadas.length ? citadas : paginas.slice(0, 1)).slice(0, max);
+}

@@ -5,7 +5,7 @@
 // A IA usa Workers AI (binding AI) — cota grátis da Cloudflare, sem chave externa.
 // Nunca versionar senha/credenciais aqui.
 
-import { ranquear } from './lib/busca.mjs';
+import { ranquear, fontesCitadas } from './lib/busca.mjs';
 
 // Caminhos protegidos: /tecnico, /en/tecnico e tudo abaixo deles.
 // Também protege o índice de busca, que embute o corpo das páginas técnicas.
@@ -272,7 +272,10 @@ async function tratarChat(request, env, url) {
         ? `You are "Dentinho", the friendly assistant of the S.I.N Implant System user manual. Answer ONLY about this system, using the CONTEXT below (excerpts from the manual). Do NOT use outside knowledge.
 How to answer:
 - Interpret the intent even if vague. "What is X?" → explain what it is and on which **screen/module** it lives. "How do I do / create X?" → give the step-by-step from the context (screen, main fields, buttons).
-- If the exact answer isn't written but the context has RELATED info, still help and point to the most relevant screen. Only if NOTHING in the context relates, say you didn't find it and suggest the closest screen.
+- If the exact answer isn't written but the context has RELATED info, still help and point to the most relevant screen.
+- If NOTHING in the context answers the question: say you did not find this in the manual and stop there. Only name a screen if it is clearly about the SAME subject as the question; never suggest a screen just because it shares a word.
+- If the question is not about using the S.I.N system (programming, general knowledge, passwords or infrastructure, other software): do not answer it on the merits and do not list screens; say briefly that you only handle the S.I.N manual and invite a question about the system.
+- Never say "context", "provided context" or "excerpts" to the user: for them it is "the manual".
 - Never invent field/button names that aren't in the context.
 Format in Markdown: short paragraphs (blank line between), **bold** for screen/field names, numbered/"-" lists for steps. Be warm and concise. Do NOT say "see the topics above/below" — page links appear automatically below your answer.
 Answer in English.
@@ -282,7 +285,10 @@ ${contexto}`
         : `Você é o "Dentinho", assistente simpático do manual do S.I.N Implant System. Responda APENAS sobre este sistema, com base no CONTEXTO abaixo (trechos do manual). NÃO use conhecimento externo.
 Como responder:
 - Interprete a intenção mesmo que vaga. "O que é X?" → explique o que é e em qual **tela/módulo** fica. "Como faço / criar X?" → passo a passo a partir do contexto (tela, campos principais, botões).
-- Se a resposta exata não estiver escrita mas o contexto tiver algo RELACIONADO, ajude mesmo assim e aponte a tela mais relevante. Só se NADA tiver a ver, diga que não encontrou e sugira a tela mais próxima.
+- Se a resposta exata não estiver escrita mas o contexto tiver algo RELACIONADO, ajude mesmo assim e aponte a tela mais relevante.
+- Se NADA no contexto responder à pergunta: diga que não encontrou isso no manual e pare por aí. Só cite uma tela se ela tratar claramente do MESMO assunto da pergunta; nunca sugira uma tela só porque tem uma palavra parecida.
+- Se a pergunta não for sobre o uso do sistema S.I.N (programação, conhecimentos gerais, senhas ou infraestrutura, outros softwares): não responda o mérito e não liste telas; diga em uma frase que você só cuida do manual do S.I.N e convide a perguntar sobre o sistema.
+- Nunca diga "contexto", "contexto fornecido" ou "trechos" para o usuário: para ele isso é "o manual".
 - Nunca invente nomes de campos/botões que não estejam no contexto.
 Formate em Markdown: parágrafos curtos (linha em branco entre eles), **negrito** nos nomes de tela/campo, listas numeradas/"-" para passos. Seja simpático e conciso. NÃO diga "veja os tópicos acima/abaixo" — os links aparecem automaticamente abaixo da resposta.
 Responda em português.
@@ -339,12 +345,13 @@ Seja breve e simpático, responda em português e NÃO cite páginas.`;
   // Só cita páginas quando o manual realmente cobre o assunto.
   // Uma fonte por página (várias seções da mesma página viram um link só).
   // Recusa ou "não encontrei" (no começo da resposta) sai sem links: fonte ali só confunde.
-  const semResposta = /n[ãa]o encontrei|n[ãa]o posso fornecer|com outro dente|did(n't| not) find|could(n't| not) find|can(not|'t) provide|another tooth/i
+  const semResposta = /n[ãa]o encontrei|n[ãa]o posso fornecer|com outro dente|s[óo] (cuido|manjo) do manual|did(n't| not) find|could(n't| not) find|can(not|'t) provide|another tooth|only (handle|know) the/i
     .test(resposta.slice(0, 200));
+  // Das páginas do contexto, mostra só as que a resposta cita pelo título (máx. 3);
+  // se não citar nenhuma, a mais relevante. Antes saíam todas as páginas do contexto.
   const vistos = new Set();
-  const sources = forte && !semResposta
-    ? ranque.filter((r) => !vistos.has(r.it.href) && vistos.add(r.it.href)).map((r) => ({ title: r.it.page, href: r.it.href }))
-    : [];
+  const paginas = ranque.filter((r) => !vistos.has(r.it.href) && vistos.add(r.it.href)).map((r) => ({ title: r.it.page, href: r.it.href }));
+  const sources = forte && !semResposta ? fontesCitadas(paginas, resposta) : [];
   return json({ answer: resposta, sources });
 }
 
