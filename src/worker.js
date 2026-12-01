@@ -21,7 +21,7 @@ const AI_MODELS = [
   '@cf/meta/llama-3.1-8b-instruct-fp8',
 ];
 const MAX_PERGUNTA = 1000; // limita abuso/custo
-const TOP_TRECHOS = 8;
+const TOP_TRECHOS = 10;
 const LIMIAR_FORTE = 8; // score mínimo p/ considerar que o manual cobre o assunto
 
 function precisaAutenticar(pathname) {
@@ -230,9 +230,9 @@ async function tratarChat(request, env, url) {
     for (const r of ranque) if (/problemas comuns|faq|common (problems|issues)/i.test(r.it.h)) r.score += 3;
     ranque.sort((a, b) => b.score - a.score);
   }
-  // No máximo 3 seções por página, para o contexto não ser uma página só.
+  // No máximo 4 seções por página, para o contexto não ser uma página só.
   const porPagina = {};
-  ranque = ranque.filter((r) => (porPagina[r.it.href] = (porPagina[r.it.href] ?? 0) + 1) <= 3).slice(0, TOP_TRECHOS);
+  ranque = ranque.filter((r) => (porPagina[r.it.href] = (porPagina[r.it.href] ?? 0) + 1) <= 4).slice(0, TOP_TRECHOS);
 
   const topScore = ranque.length ? ranque[0].score : 0;
   let forte = topScore >= LIMIAR_FORTE; // o manual realmente cobre o assunto?
@@ -338,8 +338,11 @@ Seja breve e simpático, responda em português e NÃO cite páginas.`;
 
   // Só cita páginas quando o manual realmente cobre o assunto.
   // Uma fonte por página (várias seções da mesma página viram um link só).
+  // Recusa ou "não encontrei" (no começo da resposta) sai sem links: fonte ali só confunde.
+  const semResposta = /n[ãa]o encontrei|n[ãa]o posso fornecer|com outro dente|did(n't| not) find|could(n't| not) find|can(not|'t) provide|another tooth/i
+    .test(resposta.slice(0, 200));
   const vistos = new Set();
-  const sources = forte
+  const sources = forte && !semResposta
     ? ranque.filter((r) => !vistos.has(r.it.href) && vistos.add(r.it.href)).map((r) => ({ title: r.it.page, href: r.it.href }))
     : [];
   return json({ answer: resposta, sources });
