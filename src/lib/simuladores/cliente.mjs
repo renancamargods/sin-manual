@@ -20,9 +20,9 @@ export const spec = {
     { key: 'EST', label: { pt: 'Estrangeiro', en: 'Foreign' } },
   ],
   obrigatorios: {
-    PF: ['nome', 'nomeFantasia', 'consultor', 'endereco', 'telefone', 'email', 'dataNasc', 'credencial'],
-    PJ: ['nome', 'nomeFantasia', 'consultor', 'endereco', 'telefone', 'email', 'dataNasc', 'credencial', 'inscricaoEstadual'],
-    EST: ['nome', 'nomeFantasia', 'consultor', 'endereco', 'telefone', 'moeda', 'listaPreco'],
+    PF: ['nome', 'nomeFantasia', 'aceitaMkt', 'consultor', 'endereco', 'telefone', 'email', 'dataNasc', 'credencial'],
+    PJ: ['nome', 'nomeFantasia', 'aceitaMkt', 'consultor', 'endereco', 'telefone', 'email', 'dataNasc', 'credencial', 'inscricaoEstadual'],
+    EST: ['nome', 'nomeFantasia', 'aceitaMkt', 'consultor', 'endereco', 'telefone', 'moeda', 'listaPreco'],
   },
   pegadinha: { PF: 'email', PJ: 'inscricaoEstadual', EST: 'moeda' },
   alcada: { PF: ['credito'], PJ: ['credito', 'fiscal'], EST: ['creditoInternacional', 'fiscal'] },
@@ -44,7 +44,7 @@ export const spec = {
       titulo: 'Cadastrar um Cliente, passo a passo',
       sub: 'Siga o cliente do pré-cadastro até a ativação; cada recusa explica o porquê.',
       campos: {
-        nome: 'Nome', nomeFantasia: 'Nome Fantasia', consultor: 'Consultor FVE', endereco: 'Endereço principal',
+        nome: 'Nome', nomeFantasia: 'Nome Fantasia', aceitaMkt: 'Aceita contato de MKT', consultor: 'Consultor FVE', endereco: 'Endereço principal',
         telefone: 'Telefone principal', email: 'E-mail', dataNasc: 'Data Nascimento/Abertura',
         credencial: 'Credencial (UF, número, tipo e responsável)', inscricaoEstadual: 'Inscrição Estadual',
         moeda: 'Moeda', listaPreco: 'Lista de Preço',
@@ -128,7 +128,7 @@ export const spec = {
       titulo: 'Register a Customer, step by step',
       sub: 'Follow the customer from pre-registration to activation; every refusal explains why.',
       campos: {
-        nome: 'Name', nomeFantasia: 'Trade Name', consultor: 'FVE Consultant', endereco: 'Primary address',
+        nome: 'Name', nomeFantasia: 'Trade Name', aceitaMkt: 'Accepts Marketing Contact', consultor: 'FVE Consultant', endereco: 'Primary address',
         telefone: 'Primary phone', email: 'E-mail', dataNasc: 'Birth/Incorporation date',
         credencial: 'Credential (state, number, type and holder)', inscricaoEstadual: 'State Registration',
         moeda: 'Currency', listaPreco: 'Price List',

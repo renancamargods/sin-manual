@@ -168,6 +168,9 @@ The fields of each complementary tab will be documented gradually. For now, this
     ['Birth / Opening Date', 'Date of birth (individual) or opening (company).'],
     ['State Registration', 'State tax registration of the customer (required for Company).'],
     ['Currency', 'Customer currency (required for foreign customers).'],
+    ['Price List', 'Customer price list (required for foreign customers).'],
+    ['Field of Activity I', 'Customer field of activity.'],
+    ['Linked company', 'At least one company linked to the customer ("Company" field).'],
   ]}
 />
 
@@ -192,6 +195,9 @@ The fields required when saving vary according to the person type chosen in the 
     ['Credential Holder', 'Yes', 'Yes', '—'],
     ['State Registration', '—', 'Yes', '—'],
     ['Currency', '—', '—', 'Yes'],
+    ['Price List', '—', '—', 'Yes'],
+    ['Field of Activity I', 'Yes', 'Yes', 'Yes'],
+    ['Linked company', 'Yes', 'Yes', 'Yes'],
   ]}
 />
 
@@ -236,7 +242,7 @@ Customer approval is not done on this screen: it happens in the Registration App
   headers={['Behavior', 'Effect', 'Guidance']}
   rows={[
     ['Tabs released after saving', 'Before the first save only 4 tabs appear (Registration Data, Administrative Data, Tax Data and Commercial Structure); after saving, the other tabs become available.', 'Save the registration to access the complementary tabs.'],
-    ['Required fields by person type', 'The required fields change according to the person type (e.g., State Registration for Company; Currency for Foreign; credential and email are not required for Foreign).', 'Check the "Required fields by person type" table.'],
+    ['Required fields by person type', 'The required fields change according to the person type (e.g., State Registration for Company; Currency and Price List for Foreign; credential and email are not required for Foreign).', 'Check the "Required fields by person type" table.'],
     ['Send only after saving', 'The "Send Customer" button is only enabled after saving successfully.', 'Fill in and save the required data before sending.'],
     ['Level by person type', 'Individual goes to Credit; Company to Credit and Tax; Foreign to International Credit and Tax.', 'Check the person type before sending.'],
     ['SAP code on approval', 'The SAP code is generated automatically when the customer is approved (ACTIVE).', 'Check the most recent update after approval.'],
@@ -312,7 +318,7 @@ Customer approval is not done on this screen: it happens in the Registration App
 
 <FaqAccordion
   items={[
-    { question: 'How do I register a foreign customer?', answer: 'In the pre-registration, select the person type Foreign. These registrations have their own fields (document without CPF/CNPJ mask, country and currency) and follow the International Credit and Tax levels.' },
+    { question: 'How do I register a foreign customer?', answer: 'In the pre-registration, select the person type Foreign. These registrations have their own fields (document without CPF/CNPJ mask, country and currency), require at least one Currency and one Price List, and follow the International Credit and Tax levels.' },
     { question: 'Can an international customer have more than one currency?', answer: 'Yes. There is support for multiple currencies; in the SAP integration, one of them is set as the main currency.' },
   ]}
 />
@@ -327,5 +333,6 @@ Customer approval is not done on this screen: it happens in the Registration App
   ]}
   versions={[
     { version: '1.0', date: 'March/2026', author: 'QA', description: 'Initial release of the Customer screen documentation.' },
+    { version: '1.1', date: '01/12/2026', author: 'Renan Camargo', description: 'Required fields checked against the system validator: added Price List (Foreign), Field of Activity I and Linked company.' },
   ]}
 />

@@ -167,6 +167,9 @@ Os campos de cada aba complementar serão documentados aos poucos. Por enquanto,
     ['Data Nascimento / Abertura', 'Data de nascimento (PF) ou de abertura (PJ).'],
     ['Inscrição Estadual', 'Inscrição estadual do cliente (obrigatória para Pessoa Jurídica).'],
     ['Moeda', 'Moeda do cliente (obrigatória para cliente Estrangeiro).'],
+    ['Lista de Preço', 'Lista de preço do cliente (obrigatória para cliente Estrangeiro).'],
+    ['Ramo de Atividade I', 'Ramo de atividade do cliente.'],
+    ['Empresa', 'Ao menos uma empresa vinculada ao cliente.'],
   ]}
 />
 
@@ -191,6 +194,9 @@ Os campos exigidos ao salvar variam conforme o tipo de pessoa escolhido no pré-
     ['Responsável da Credencial', 'Sim', 'Sim', '—'],
     ['Inscrição Estadual', '—', 'Sim', '—'],
     ['Moeda', '—', '—', 'Sim'],
+    ['Lista de Preço', '—', '—', 'Sim'],
+    ['Ramo de Atividade I', 'Sim', 'Sim', 'Sim'],
+    ['Empresa', 'Sim', 'Sim', 'Sim'],
   ]}
 />
 
@@ -235,7 +241,7 @@ A aprovação do cliente não é feita nesta tela: ela acontece na Fila de Aprov
   headers={['Comportamento', 'Efeito', 'Orientação']}
   rows={[
     ['Abas liberadas após salvar', 'Antes de salvar pela primeira vez aparecem apenas 4 abas (Dados Cadastrais, Dados Administrativos, Dados Fiscais e Estrutura Comercial); após salvar, as demais abas ficam disponíveis.', 'Salve o cadastro para acessar as abas complementares.'],
-    ['Campos obrigatórios por tipo de pessoa', 'Os campos exigidos mudam conforme o tipo de pessoa (ex.: Inscrição Estadual para PJ; Moeda para Estrangeiro; credencial e e-mail não são exigidos para Estrangeiro).', 'Confira a tabela "Campos obrigatórios por tipo de pessoa".'],
+    ['Campos obrigatórios por tipo de pessoa', 'Os campos exigidos mudam conforme o tipo de pessoa (ex.: Inscrição Estadual para PJ; Moeda e Lista de Preço para Estrangeiro; credencial e e-mail não são exigidos para Estrangeiro).', 'Confira a tabela "Campos obrigatórios por tipo de pessoa".'],
     ['Envio só após salvar', 'O botão "Enviar Cliente" só habilita depois de salvar com sucesso.', 'Preencha e salve os dados obrigatórios antes de enviar.'],
     ['Alçada por tipo de pessoa', 'PF vai para Crédito; PJ para Crédito e Fiscal; Estrangeiro para Crédito Internacional e Fiscal.', 'Confira o tipo de pessoa antes de enviar.'],
     ['Código SAP na aprovação', 'O código SAP é gerado automaticamente quando o cliente é aprovado (ATIVO).', 'Confira a atualização mais recente após a aprovação.'],
@@ -311,7 +317,7 @@ A aprovação do cliente não é feita nesta tela: ela acontece na Fila de Aprov
 
 <FaqAccordion
   items={[
-    { question: 'Como cadastro um cliente estrangeiro?', answer: 'No pré-cadastro, selecione o tipo de pessoa Estrangeiro. Esses cadastros têm campos próprios (documento sem máscara de CPF/CNPJ, país e moeda) e seguem as alçadas de Crédito Internacional e Fiscal.' },
+    { question: 'Como cadastro um cliente estrangeiro?', answer: 'No pré-cadastro, selecione o tipo de pessoa Estrangeiro. Esses cadastros têm campos próprios (documento sem máscara de CPF/CNPJ, país e moeda), exigem ao menos uma Moeda e uma Lista de Preço e seguem as alçadas de Crédito Internacional e Fiscal.' },
     { question: 'Cliente internacional pode ter mais de uma moeda?', answer: 'Sim. Há suporte a múltiplas moedas; na integração com o SAP, uma delas é definida como a moeda principal.' },
   ]}
 />
@@ -326,5 +332,6 @@ A aprovação do cliente não é feita nesta tela: ela acontece na Fila de Aprov
   ]}
   versions={[
     { version: '1.0', date: 'Março/2026', author: 'QA', description: 'Emissão inicial da documentação da tela de Cliente.' },
+    { version: '1.1', date: '01/12/2026', author: 'Renan Camargo', description: 'Campos obrigatórios conferidos com o validador do sistema: incluídos Lista de Preço (Estrangeiro), Ramo de Atividade I e Empresa.' },
   ]}
 />
