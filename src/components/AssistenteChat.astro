@@ -190,6 +190,16 @@ const t = isEn
     let busy = false;
     const historico = []; // últimas trocas, para o Dentinho entender perguntas de continuação
 
+    // Código aleatório por aba (o mesmo de src/lib/telemetria.mjs): liga, nas métricas,
+    // a busca e a pergunta da mesma visita. Não identifica a pessoa.
+    function sessaoId() {
+      try {
+        let s = sessionStorage.getItem('sin_sessao');
+        if (!s) { s = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('sin_sessao', s); }
+        return s;
+      } catch { return ''; }
+    }
+
     const scroll = () => { messages.scrollTop = messages.scrollHeight; };
 
     // Markdown mínimo e seguro: escapa HTML, depois aplica **negrito**,
@@ -326,7 +336,7 @@ const t = isEn
         const r = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: q, lang, contexto_sim, history: historico.slice(-4) }),
+          body: JSON.stringify({ message: q, lang, contexto_sim, history: historico.slice(-4), pagina: location.pathname, sessao: sessaoId() }),
         });
         const data = await r.json().catch(() => ({}));
         thinking.remove();

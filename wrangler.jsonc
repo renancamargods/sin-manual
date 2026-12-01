@@ -13,5 +13,14 @@
   // na cota grátis da Cloudflare. Sem chave externa, sem cartão.
   "ai": {
     "binding": "AI"
-  }
+  },
+  // Métricas do manual (buscas, perguntas do Dentinho): banco D1 na faixa grátis.
+  // Estourou o limite diário, a gravação só falha até 00:00 UTC — não cobra.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sin-manual-metricas",
+      "database_id": "34f45dc1-95b9-4b22-a4b2-d031f7715258"
+    }
+  ]
 }

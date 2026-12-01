@@ -32,6 +32,7 @@ const { size = 'md', placeholder = 'Buscar tela, módulo ou dúvida frequente...
 
 <script>
   import { buscar } from '../lib/busca.mjs';
+  import { registrar, enviar } from '../lib/telemetria.mjs';
 
   type SearchItem = {
     title: string;
@@ -108,9 +109,37 @@ const { size = 'md', placeholder = 'Buscar tela, módulo ou dúvida frequente...
     if (!input || !results) return;
 
     input.addEventListener('focus', () => loadIndex());
+    // Métrica: registra a busca quando a pessoa para de digitar (1,5 s) e o clique no
+    // resultado. É o que mostra depois quais buscas não acham nada.
+    let pausa: ReturnType<typeof setTimeout>;
+    let ultimaRegistrada = '';
+    let ultimoTotal = 0;
+    const registrarBusca = () => {
+      const q = input.value.trim();
+      if (q.length < 3 || q === ultimaRegistrada) return;
+      ultimaRegistrada = q;
+      registrar('busca', q, ultimoTotal);
+    };
     input.addEventListener('input', async () => {
       const items = await loadIndex();
-      renderResults(results, buscar(items, input.value, currentLang) as SearchItem[], input.value);
+      const achados = buscar(items, input.value, currentLang) as SearchItem[];
+      ultimoTotal = achados.length;
+      renderResults(results, achados, input.value);
+      clearTimeout(pausa);
+      pausa = setTimeout(registrarBusca, 1500);
+    });
+    results.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest('a');
+      if (!a) return;
+      clearTimeout(pausa);
+      registrarBusca();
+      const linha = a.closest('[data-search-results] > *');
+      const pos = linha ? [...results.children].indexOf(linha) + 1 : 0;
+      registrar('busca_clique', input.value.trim(), pos, {
+        href: a.getAttribute('href') ?? '',
+        praticar: a.getAttribute('role') !== 'option',
+      });
+      enviar(); // a página vai mudar: manda agora
     });
     document.addEventListener('click', (e) => {
       if (!wrapper.contains(e.target as Node)) {

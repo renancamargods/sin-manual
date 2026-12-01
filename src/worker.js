@@ -6,6 +6,7 @@
 // Nunca versionar senha/credenciais aqui.
 
 import { ranquear, fontesCitadas, semAchado } from './lib/busca.mjs';
+import { limparEvento, parametros, SQL_TABELA, SQL_INDICE, SQL_INSERIR } from './lib/eventos.mjs';
 
 // Caminhos protegidos: /tecnico, /en/tecnico e tudo abaixo deles.
 // Também protege o índice de busca, que embute o corpo das páginas técnicas.
@@ -190,7 +191,7 @@ function respostaSocial(perguntaNorm, nPalavras, lang, permitirFutebol) {
   return null;
 }
 
-async function tratarChat(request, env, url) {
+async function tratarChat(request, env, url, exec) {
   if (request.method !== 'POST') return json({ error: 'Método não permitido.' }, 405);
   if (!env.AI) return json({ error: 'IA não configurada no Worker.' }, 503);
 
@@ -357,16 +358,72 @@ Seja breve e simpático, responda em português e NÃO cite páginas.`;
   const vistos = new Set();
   const paginas = ranque.filter((r) => !vistos.has(r.it.href) && vistos.add(r.it.href)).map((r) => ({ title: r.it.page, href: r.it.href }));
   const sources = forte && !semResposta ? fontesCitadas(paginas, resposta) : [];
+
+  // Métrica: toda pergunta respondida pela IA, com o desfecho. É daqui que sai a
+  // lista de "perguntas que o manual não cobre". Grava depois de responder.
+  exec.waitUntil(gravarEventos(env, [limparEvento(
+    {
+      tipo: 'chat', texto: pergunta, n: topScore,
+      extra: { cobriu: forte, ticket: achado.ticket, recusa: semResposta && !achado.ticket, sim: !!ctx, fontes: sources.length },
+    },
+    { sessao: corpo?.sessao, lang, pagina: corpo?.pagina },
+  )].filter(Boolean)));
+
   return json({ answer: resposta, sources, ticket: achado.ticket });
 }
 
+// --- Métricas (banco D1, faixa grátis) -----------------------------------------
+let tabelaPronta = false; // por instância do Worker: cria a tabela só uma vez
+
+// Nunca derruba a requisição: sem banco, com limite diário estourado ou com o banco
+// fora do ar, o manual segue funcionando sem a métrica.
+async function gravarEventos(env, linhas) {
+  if (!env.DB || !linhas.length) return;
+  try {
+    if (!tabelaPronta) {
+      await env.DB.batch([env.DB.prepare(SQL_TABELA), env.DB.prepare(SQL_INDICE)]);
+      tabelaPronta = true;
+    }
+    const agora = new Date();
+    await env.DB.batch(linhas.map((l) => env.DB.prepare(SQL_INSERIR).bind(...parametros(l, agora))));
+  } catch (err) {
+    console.error('métricas: falha ao gravar', err);
+  }
+}
+
+// POST /api/evento — lote de eventos do navegador (busca e clique).
+// ponytail: rota pública sem limite por IP; quem abusar só consome o limite diário
+// do D1 (que para de gravar, não cobra). Se virar problema, limitar por IP.
+async function tratarEvento(request, env, exec) {
+  if (request.method !== 'POST') return new Response(null, { status: 405 });
+  let corpo;
+  try {
+    corpo = JSON.parse((await request.text()).slice(0, 8000));
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  const comum = { sessao: corpo?.sessao, lang: corpo?.lang, pagina: corpo?.pagina };
+  const linhas = (Array.isArray(corpo?.eventos) ? corpo.eventos : [])
+    .slice(0, 20)
+    .filter((e) => e && e.tipo !== 'chat') // "chat" só o próprio Worker grava
+    .map((e) => limparEvento(e, comum))
+    .filter(Boolean);
+  exec.waitUntil(gravarEventos(env, linhas));
+  return new Response(null, { status: 204 });
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, exec) {
     const url = new URL(request.url);
 
     // IA do manual.
     if (url.pathname === '/api/chat') {
-      return tratarChat(request, env, url);
+      return tratarChat(request, env, url, exec);
+    }
+
+    // Métricas do manual.
+    if (url.pathname === '/api/evento') {
+      return tratarEvento(request, env, exec);
     }
 
     if (precisaAutenticar(url.pathname)) {
