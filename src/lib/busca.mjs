@@ -94,9 +94,13 @@ export function querSuporte(pergunta) {
 export function semAchado(resposta) {
   // Liga o botão quando a resposta diz "não encontrei" OU quando ela promete o botão
   // ("logo abaixo da minha resposta") — senão o texto aponta para um botão que não existe.
-  const ticket =
-    /n[ãa]o encontrei|did(n't| not) find|could(n't| not) find/i.test(resposta.slice(0, 200)) ||
-    /(bot[ãa]o|recurso|op[çc][ãa]o)[^.]{0,60}(logo )?abaixo|abaixo d[ae] (minha |sua )?resposta|(button|option)[^.]{0,60}(right )?below|below (my|this|your) answer/i.test(resposta);
+  // "Promete" = uma frase com "abaixo/below" que fala da resposta/conversa ("logo abaixo da
+  // nossa conversa") ou de chamado ("abaixo há uma opção para abrir um chamado"). Só
+  // "siga os passos abaixo" ou "o botão Salvar abaixo da grade" não contam.
+  const promete = (resposta.match(/[^.!?\n]*\b(abaixo|below)\b[^.!?\n]*/gi) ?? []).some((frase) =>
+    /d[aeo]s? (minha |sua |nossa |esta |desta )?(resposta|conversa|mensagem)|(my|this|our|the) (answer|reply|conversation|message)|\b(chamado|ticket)\b|solicitar ajuda/i.test(frase) &&
+    !/freshdesk/i.test(frase));
+  const ticket = /n[ãa]o encontrei|did(n't| not) find|could(n't| not) find/i.test(resposta.slice(0, 200)) || promete;
   const texto = ticket
     ? resposta.replace(/[\s"'“”*]*(pergunte\s*\/\s*abra (um )?chamado|ask\s*\/\s*open a ticket)[\s"'“”*.!]*$/i, '').trim()
     : resposta;
