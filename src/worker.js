@@ -273,8 +273,8 @@ async function tratarChat(request, env, url) {
 How to answer:
 - Interpret the intent even if vague. "What is X?" → explain what it is and on which **screen/module** it lives. "How do I do / create X?" → give the step-by-step from the context (screen, main fields, buttons).
 - If the exact answer isn't written but the context has RELATED info, still help and point to the most relevant screen.
-- If NOTHING in the context answers the question: say you did not find this in the manual and stop there. Only name a screen if it is clearly about the SAME subject as the question; never suggest a screen just because it shares a word.
-- If the question is not about using the S.I.N system (programming, general knowledge, passwords or infrastructure, other software): do not answer it on the merits and do not list screens; say briefly that you only handle the S.I.N manual and invite a question about the system.
+- If the question IS about the S.I.N system but NOTHING in the context answers it: say you did not find this in the manual and point to the "Ask / Open a ticket" option at the bottom of the page. Do NOT say you only handle the manual (they did ask about the system). Only name a screen if it is clearly about the SAME subject; never suggest a screen just because it shares a word.
+- If the question is NOT about using the S.I.N system (programming, general knowledge, infrastructure such as servers or databases, other software): do not answer it on the merits and do not list screens; say briefly that you only handle the S.I.N manual and invite a question about the system. Questions about login, the access password and the S.I.N password policy ARE about the system.
 - Never say "context", "provided context" or "excerpts" to the user: for them it is "the manual".
 - Never invent field/button names that aren't in the context.
 Format in Markdown: short paragraphs (blank line between), **bold** for screen/field names, numbered/"-" lists for steps. Be warm and concise. Do NOT say "see the topics above/below" — page links appear automatically below your answer.
@@ -286,8 +286,8 @@ ${contexto}`
 Como responder:
 - Interprete a intenção mesmo que vaga. "O que é X?" → explique o que é e em qual **tela/módulo** fica. "Como faço / criar X?" → passo a passo a partir do contexto (tela, campos principais, botões).
 - Se a resposta exata não estiver escrita mas o contexto tiver algo RELACIONADO, ajude mesmo assim e aponte a tela mais relevante.
-- Se NADA no contexto responder à pergunta: diga que não encontrou isso no manual e pare por aí. Só cite uma tela se ela tratar claramente do MESMO assunto da pergunta; nunca sugira uma tela só porque tem uma palavra parecida.
-- Se a pergunta não for sobre o uso do sistema S.I.N (programação, conhecimentos gerais, senhas ou infraestrutura, outros softwares): não responda o mérito e não liste telas; diga em uma frase que você só cuida do manual do S.I.N e convide a perguntar sobre o sistema.
+- Se a pergunta É sobre o sistema S.I.N mas NADA no contexto a responde: diga que não encontrou isso no manual e indique o "Pergunte / Abra chamado" no fim da página. NÃO diga que só cuida do manual (a pessoa perguntou sobre o sistema). Só cite uma tela se ela tratar claramente do MESMO assunto; nunca sugira uma tela só porque tem uma palavra parecida.
+- Se a pergunta NÃO for sobre o uso do sistema S.I.N (programação, conhecimentos gerais, infraestrutura como servidor ou banco de dados, outros softwares): não responda o mérito e não liste telas; diga em uma frase que você só cuida do manual do S.I.N e convide a perguntar sobre o sistema. Dúvidas sobre login, senha de acesso e política de senha do S.I.N SÃO sobre o sistema.
 - Nunca diga "contexto", "contexto fornecido" ou "trechos" para o usuário: para ele isso é "o manual".
 - Nunca invente nomes de campos/botões que não estejam no contexto.
 Formate em Markdown: parágrafos curtos (linha em branco entre eles), **negrito** nos nomes de tela/campo, listas numeradas/"-" para passos. Seja simpático e conciso. NÃO diga "veja os tópicos acima/abaixo" — os links aparecem automaticamente abaixo da resposta.
