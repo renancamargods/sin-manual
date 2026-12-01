@@ -1,7 +1,7 @@
 // Eventos de métrica do manual: máscara de dados pessoais e validação. Puro (sem DOM,
 // sem banco) — usado pelo Worker antes de gravar e testado por eventos.check.mjs.
 
-export const TIPOS = ['busca', 'busca_clique', 'chat'];
+export const TIPOS = ['busca', 'busca_clique', 'chat', 'sim', 'ajudou'];
 const MAX_TEXTO = 200;
 
 /** Tira o que pode identificar uma pessoa: e-mail, CPF, CNPJ e sequências longas de dígitos. */
@@ -54,6 +54,22 @@ export const SQL_TABELA =
 export const SQL_INDICE = 'CREATE INDEX IF NOT EXISTS evento_tipo_dia ON evento (tipo, dia)';
 export const SQL_INSERIR =
   'INSERT INTO evento (ts, dia, tipo, sessao, lang, pagina, texto, n, extra) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
+
+// Consultas do painel /tecnico/metricas. Todas recebem ?1 = dia inicial (AAAA-MM-DD).
+// No SQLite, json_extract de true devolve 1 e comparação devolve 0/1 (por isso SUM).
+const POR = "FROM evento WHERE dia >= ?1 AND tipo = ";
+const X = (campo) => `json_extract(extra, '$.${campo}')`;
+export const CONSULTAS = {
+  porDia: 'SELECT dia, tipo, COUNT(*) AS total FROM evento WHERE dia >= ?1 GROUP BY dia, tipo ORDER BY dia DESC, tipo',
+  busca: `SELECT COUNT(*) AS total, COALESCE(SUM(n = 0), 0) AS semResultado ${POR}'busca'`,
+  cliques: `SELECT COUNT(*) AS total, COALESCE(SUM(${X('praticar')} = 1), 0) AS praticar ${POR}'busca_clique'`,
+  buscasSemResultado: `SELECT lower(texto) AS texto, COUNT(*) AS vezes, MAX(dia) AS ultima ${POR}'busca' AND n = 0 GROUP BY lower(texto) ORDER BY vezes DESC, ultima DESC LIMIT 30`,
+  buscasTop: `SELECT lower(texto) AS texto, COUNT(*) AS vezes, ROUND(AVG(n), 1) AS resultados ${POR}'busca' GROUP BY lower(texto) ORDER BY vezes DESC LIMIT 30`,
+  chat: `SELECT COUNT(*) AS total, COALESCE(SUM(${X('cobriu')} = 1), 0) AS cobriu, COALESCE(SUM(${X('ticket')} = 1), 0) AS naoEncontrou, COALESCE(SUM(${X('recusa')} = 1), 0) AS recusa ${POR}'chat'`,
+  chatNaoEncontrou: `SELECT texto, dia, pagina ${POR}'chat' AND ${X('ticket')} = 1 ORDER BY id DESC LIMIT 50`,
+  simulador: `SELECT texto AS slug, SUM(${X('acao')} = 'inicio') AS inicios, SUM(${X('acao')} = 'fim') AS fins, SUM(${X('acao')} = 'bloqueio') AS bloqueios ${POR}'sim' GROUP BY texto ORDER BY inicios DESC, slug LIMIT 30`,
+  ajudou: `SELECT texto AS pagina, SUM(n = 1) AS sim, SUM(n = 0) AS nao ${POR}'ajudou' GROUP BY texto ORDER BY nao DESC, sim DESC LIMIT 30`,
+};
 
 /** Linha → parâmetros do INSERT, na ordem de SQL_INSERIR. */
 export function parametros(linha, agora = new Date()) {

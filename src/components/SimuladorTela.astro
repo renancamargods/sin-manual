@@ -114,6 +114,7 @@ const regrasTela = (regrasData as Record<string, any[]>)[slug] ?? [];
 <script>
   import { UI, estadoInicial, executar, proximaAcao, faltando, envioBloqueado, mensagem, etapaAtual, pegadinhaDe, ordemDe } from '../lib/simulador.mjs';
   import { getSpec } from '../lib/simuladores/index.mjs';
+  import { registrar } from '../lib/telemetria.mjs';
 
   // Expressões do Dentinho: muda a boca (e, na dúvida, os olhos) conforme o contexto.
   const BOCA = {
@@ -206,12 +207,26 @@ const regrasTela = (regrasData as Record<string, any[]>)[slug] ?? [];
 
     function trocarTipo(t) { cenario = { variante: t }; hist = [estadoInicial(spec, cenario)]; acoes = []; ultima = null; placar = { acertos: 0, erros: 0 }; render(); }
 
+    // Métrica do treino: início, etapa alcançada, bloqueio, "E se…?", erro no desafio e
+    // conclusão. texto = slug do simulador; n = nº da etapa. Mostra onde o treino trava.
+    let iniciou = false;
+    function metrica(acao, mais = {}) {
+      const s = atual();
+      const base = { acao, variante: s.variante, modo };
+      if (!iniciou) { iniciou = true; registrar('sim', slug, 1, { ...base, acao: 'inicio' }); }
+      registrar('sim', slug, s.idx + 1, { ...base, etapa: etapaAtual(spec, s), ...mais });
+    }
+
     function aplicar(tipo) {
       const antes = atual();
       const r = executar(spec, antes, tipo);
       ultima = mensagem(spec, lang, r.outcome, r.estado);
       if (r.estado !== antes) hist.push(r.estado);
       acoes.push({ texto: ultima.texto, ok: ultima.ok });
+      const fim = spec.etapaTipo[etapaAtual(spec, atual())] === 'FIM';
+      if (!ultima.ok) metrica('bloqueio', { motivo: r.outcome });
+      else if (fim) metrica('fim', modo === 'desafio' ? { acertos: placar.acertos, erros: placar.erros } : {});
+      else if (tipo !== 'PREENCHER') metrica('etapa');
       render(true);
     }
 
@@ -221,6 +236,7 @@ const regrasTela = (regrasData as Record<string, any[]>)[slug] ?? [];
       const r = executar(spec, semCampo, 'SALVAR');
       ultima = mensagem(spec, lang, r.outcome, r.estado);
       acoes.push({ texto: ultima.texto, ok: false });
+      metrica('ese', { motivo: r.outcome });
       render(true);
     }
 
@@ -228,6 +244,7 @@ const regrasTela = (regrasData as Record<string, any[]>)[slug] ?? [];
       const r = executar(spec, atual(), tipo);
       ultima = mensagem(spec, lang, r.outcome, r.estado);
       acoes.push({ texto: ultima.texto, ok: ultima.ok });
+      metrica('ese', { motivo: r.outcome });
       render(true);
     }
 
@@ -401,7 +418,7 @@ const regrasTela = (regrasData as Record<string, any[]>)[slug] ?? [];
       if (el.hasAttribute('data-modo-toggle')) { modo = modo === 'guia' ? 'desafio' : 'guia'; placar = { acertos: 0, erros: 0 }; hist = [estadoInicial(spec, cenario)]; acoes = []; ultima = null; render(); return; }
       if (el.hasAttribute('data-escolha')) {
         if (el.dataset.escolha === 'true') { placar.acertos++; aplicar(proximaAcao(spec, atual())); }
-        else { placar.erros++; ultima = { ok: false, texto: lang === 'en' ? 'Not this one — try again.' : 'Não é essa — tente de novo.' }; render(true); }
+        else { placar.erros++; metrica('erro_desafio'); ultima = { ok: false, texto: lang === 'en' ? 'Not this one — try again.' : 'Não é essa — tente de novo.' }; render(true); }
         return;
       }
       if (el.dataset.tipo) return trocarTipo(el.dataset.tipo);

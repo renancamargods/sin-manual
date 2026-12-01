@@ -3,6 +3,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import DocsLayout from '../../../layouts/DocsLayout.astro';
 import RoutineList from '../../../components/RoutineList.astro';
 import AskOrTicket from '../../../components/AskOrTicket.astro';
+import Ajudou from '../../../components/Ajudou.astro';
 import { getModule, tecnicoPages, manualPages, moduleEn, manualPageEn, tecnicoGroupEn, routineTitleEn, tecnicoSubEn, sortedModules, sortedRoutines, sortedTecnicoPages, sortedTecnicoSubPages } from '../../../data/modules';
 
 // Rotas em inglês. Geram uma URL /en/* para cada página PT (canônica).
@@ -195,6 +196,8 @@ const simHref =
       </a>
     </p>
   )}
+
+  {data.module !== 'simulador' && <Ajudou />}
 
   <AskOrTicket />
 

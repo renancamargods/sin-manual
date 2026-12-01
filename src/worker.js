@@ -6,7 +6,7 @@
 // Nunca versionar senha/credenciais aqui.
 
 import { ranquear, fontesCitadas, semAchado } from './lib/busca.mjs';
-import { limparEvento, parametros, SQL_TABELA, SQL_INDICE, SQL_INSERIR } from './lib/eventos.mjs';
+import { limparEvento, parametros, SQL_TABELA, SQL_INDICE, SQL_INSERIR, CONSULTAS } from './lib/eventos.mjs';
 
 // Caminhos protegidos: /tecnico, /en/tecnico e tudo abaixo deles.
 // Também protege o índice de busca, que embute o corpo das páginas técnicas.
@@ -412,6 +412,21 @@ async function tratarEvento(request, env, exec) {
   return new Response(null, { status: 204 });
 }
 
+// GET /tecnico/api/metricas?dias=30 — dados do painel. Fica sob /tecnico, então só
+// chega aqui quem passou pela senha da Doc. Técnica.
+async function tratarMetricas(env, url) {
+  if (!env.DB) return json({ error: 'Banco de métricas não configurado.' }, 503);
+  const dias = Math.max(1, Math.min(90, Math.trunc(Number(url.searchParams.get('dias'))) || 30));
+  const desde = new Date(Date.now() - (dias - 1) * 86400000).toISOString().slice(0, 10);
+  try {
+    const nomes = Object.keys(CONSULTAS);
+    const res = await env.DB.batch(nomes.map((n) => env.DB.prepare(CONSULTAS[n]).bind(desde)));
+    return json({ dias, desde, ...Object.fromEntries(nomes.map((n, i) => [n, res[i].results ?? []])) });
+  } catch (err) {
+    return json({ error: 'Falha ao ler as métricas.', detail: String(err?.message || err) }, 500);
+  }
+}
+
 export default {
   async fetch(request, env, exec) {
     const url = new URL(request.url);
@@ -435,6 +450,11 @@ export default {
         );
       }
       if (!credenciaisOk(request, env)) return pedirLogin();
+    }
+
+    // Painel de métricas (já autenticado pelo bloco acima).
+    if (url.pathname === '/tecnico/api/metricas') {
+      return tratarMetricas(env, url);
     }
 
     // Autenticado (ou caminho público): serve o asset estático normalmente.

@@ -1,0 +1,147 @@
+---
+// Painel de métricas do manual. Fica sob /tecnico → protegido pela senha da Doc. Técnica.
+// Os dados vêm de GET /tecnico/api/metricas (Worker + banco D1). Em `astro dev` não há
+// Worker, então a página avisa que só funciona no site publicado.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Métricas do Manual" description="Uso do manual: buscas, perguntas ao Dentinho, treinos no simulador e avaliação das páginas.">
+  <main class="mx-auto w-full max-w-5xl flex-1 px-6 py-12" data-metricas>
+    <header class="mb-8">
+      <p class="text-xs font-semibold uppercase tracking-wider text-brand-red-on-dark">Doc. Técnicas e Configurações</p>
+      <h1 class="mt-2 text-3xl font-bold text-brand-fg sm:text-4xl">Métricas do Manual</h1>
+      <p class="mt-3 max-w-2xl leading-relaxed text-brand-fg-2">
+        O que as pessoas buscam, o que o Dentinho não soube responder, onde os treinos travam e quais páginas não ajudaram.
+        Sem identificar ninguém: CPF, CNPJ, e-mail e números longos são mascarados antes de gravar.
+      </p>
+      <div class="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Período">
+        <span class="mr-1 text-xs font-semibold uppercase tracking-wide text-brand-muted">Período</span>
+        {[7, 30, 90].map((d) => (
+          <button type="button" data-dias={d} class="rounded-lg border border-brand-line px-3 py-1.5 text-sm font-medium text-brand-fg-2 transition hover:bg-white/5 aria-pressed:border-brand-red/50 aria-pressed:bg-brand-red/10 aria-pressed:text-brand-fg">
+            {d} dias
+          </button>
+        ))}
+        <span data-desde class="ml-2 text-sm text-brand-muted"></span>
+      </div>
+    </header>
+
+    <p data-estado role="status" class="rounded-xl2 border border-brand-line bg-brand-surface p-5 text-sm text-brand-fg-2">Carregando…</p>
+
+    <div data-conteudo class="hidden space-y-8">
+      <div data-kpis class="grid grid-cols-2 gap-4 md:grid-cols-4"></div>
+      <div data-secoes class="space-y-8"></div>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  type Linha = Record<string, string | number | null>;
+  type Dados = Record<string, Linha[]> & { dias: number; desde: string; error?: string };
+
+  const raiz = document.querySelector<HTMLElement>('[data-metricas]')!;
+  const estado = raiz.querySelector<HTMLElement>('[data-estado]')!;
+  const conteudo = raiz.querySelector<HTMLElement>('[data-conteudo]')!;
+  const kpis = raiz.querySelector<HTMLElement>('[data-kpis]')!;
+  const secoes = raiz.querySelector<HTMLElement>('[data-secoes]')!;
+
+  // Todo texto vem de fora (o que as pessoas digitaram): sempre textContent, nunca innerHTML.
+  const el = (tag: string, cls: string, texto?: string | number) => {
+    const e = document.createElement(tag);
+    e.className = cls;
+    if (texto !== undefined) e.textContent = String(texto);
+    return e;
+  };
+  const num = (v: unknown) => Number(v ?? 0);
+  const pct = (parte: number, total: number) => (total ? Math.round((parte / total) * 100) + '%' : '—');
+
+  function kpi(valor: string | number, rotulo: string, detalhe: string) {
+    const box = el('div', 'rounded-xl2 border border-brand-line bg-brand-surface p-5 text-center shadow-card');
+    box.append(
+      el('div', 'text-4xl font-bold tabular-nums text-brand-fg', valor),
+      el('div', 'mt-2 text-sm text-brand-muted', rotulo),
+      el('div', 'mt-1 text-xs text-brand-muted', detalhe),
+    );
+    return box;
+  }
+
+  function tabela(titulo: string, ajuda: string, colunas: [string, string, boolean?][], linhas: Linha[], vazio: string) {
+    const sec = el('section', 'rounded-xl2 border border-brand-line bg-brand-surface p-6 shadow-card');
+    sec.append(el('h2', 'text-lg font-semibold text-brand-fg', titulo), el('p', 'mb-4 mt-1 text-sm text-brand-muted', ajuda));
+    if (!linhas.length) {
+      sec.append(el('p', 'text-sm text-brand-fg-2', vazio));
+      return sec;
+    }
+    const wrap = el('div', 'overflow-x-auto');
+    const t = el('table', 'w-full border-collapse text-left text-sm');
+    const trh = el('tr', 'border-b border-brand-line');
+    for (const [, rotulo, direita] of colunas) {
+      const th = el('th', 'px-3 py-2 text-xs font-semibold uppercase tracking-wide text-brand-muted' + (direita ? ' text-right' : ''), rotulo);
+      th.setAttribute('scope', 'col');
+      trh.append(th);
+    }
+    const thead = document.createElement('thead');
+    thead.append(trh);
+    const tbody = document.createElement('tbody');
+    for (const l of linhas) {
+      const tr = el('tr', 'border-b border-brand-line/60 last:border-0');
+      for (const [chave, , direita] of colunas) tr.append(el('td', 'px-3 py-2 text-brand-fg' + (direita ? ' text-right tabular-nums' : ' break-words'), l[chave] ?? '—'));
+      tbody.append(tr);
+    }
+    t.append(thead, tbody);
+    wrap.append(t);
+    sec.append(wrap);
+    return sec;
+  }
+
+  function desenhar(d: Dados) {
+    const b = d.busca[0] ?? {}, c = d.cliques[0] ?? {}, ch = d.chat[0] ?? {};
+    const inicios = d.simulador.reduce((a, s) => a + num(s.inicios), 0);
+    const fins = d.simulador.reduce((a, s) => a + num(s.fins), 0);
+    kpis.replaceChildren(
+      kpi(pct(num(b.semResultado), num(b.total)), 'Buscas sem resultado', `${num(b.semResultado)} de ${num(b.total)} buscas`),
+      kpi(pct(num(c.total), num(b.total)), 'Buscas com clique', `${num(c.total)} cliques · ${num(c.praticar)} em "Praticar"`),
+      kpi(pct(num(ch.naoEncontrou), num(ch.total)), 'Dentinho não encontrou', `${num(ch.naoEncontrou)} de ${num(ch.total)} perguntas`),
+      kpi(pct(fins, inicios), 'Treinos concluídos', `${fins} de ${inicios} iniciados`),
+    );
+    secoes.replaceChildren(
+      tabela('Buscas sem resultado', 'O que procuraram e o manual não devolveu nada. É a fila de vocabulário e de conteúdo que falta.',
+        [['texto', 'Busca'], ['vezes', 'Vezes', true], ['ultima', 'Última vez', true]], d.buscasSemResultado, 'Nenhuma busca sem resultado no período.'),
+      tabela('Perguntas que o Dentinho não encontrou', 'Perguntas sobre o sistema que o manual não cobre. Cada uma é candidata a virar conteúdo.',
+        [['texto', 'Pergunta'], ['pagina', 'Página onde estava'], ['dia', 'Dia', true]], d.chatNaoEncontrou, 'Nenhuma pergunta sem resposta no período.'),
+      tabela('Buscas mais feitas', 'Os assuntos mais procurados e quantos resultados, em média, a busca trouxe.',
+        [['texto', 'Busca'], ['vezes', 'Vezes', true], ['resultados', 'Resultados (média)', true]], d.buscasTop, 'Nenhuma busca registrada no período.'),
+      tabela('Treinos no simulador', 'Quantos começaram e quantos chegaram ao fim de cada treino, e quantas vezes o sistema bloqueou uma ação.',
+        [['slug', 'Treino'], ['inicios', 'Iniciados', true], ['fins', 'Concluídos', true], ['taxa', 'Conclusão', true], ['bloqueios', 'Bloqueios', true]],
+        d.simulador.map((s) => ({ ...s, taxa: pct(num(s.fins), num(s.inicios)) })), 'Nenhum treino iniciado no período.'),
+      tabela('Esta página ajudou?', 'Votos por página, com as mais reprovadas primeiro.',
+        [['pagina', 'Página'], ['sim', 'Sim', true], ['nao', 'Não', true]], d.ajudou, 'Nenhum voto no período.'),
+      tabela('Eventos por dia', 'Volume bruto gravado, por tipo. Serve para ver se a coleta está viva.',
+        [['dia', 'Dia'], ['tipo', 'Tipo'], ['total', 'Eventos', true]], d.porDia, 'Nenhum evento no período.'),
+    );
+  }
+
+  async function carregar(dias: number) {
+    raiz.querySelectorAll<HTMLElement>('[data-dias]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.dias) === dias)));
+    estado.textContent = 'Carregando…';
+    estado.classList.remove('hidden');
+    conteudo.classList.add('hidden');
+    try {
+      const r = await fetch('/tecnico/api/metricas?dias=' + dias);
+      if (r.status === 404) throw new Error('As métricas só existem no site publicado — esta prévia local não tem o banco por trás.');
+      const d = (await r.json()) as Dados;
+      if (!r.ok || d.error) throw new Error(d.error || 'Não foi possível carregar as métricas.');
+      raiz.querySelector('[data-desde]')!.textContent = 'desde ' + d.desde.split('-').reverse().join('/');
+      desenhar(d);
+      estado.classList.add('hidden');
+      conteudo.classList.remove('hidden');
+    } catch (err) {
+      estado.textContent = (err as Error).message || 'Não foi possível carregar as métricas.';
+    }
+  }
+
+  raiz.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-dias]');
+    if (b) carregar(Number(b.dataset.dias));
+  });
+  carregar(30);
+</script>

@@ -1,0 +1,41 @@
+---
+// "Esta página ajudou?" — um clique, sem formulário. Vira o evento "ajudou" das
+// métricas (texto = caminho da página; n = 1 sim / 0 não). Um voto por página por aba.
+const isEn = Astro.url.pathname === '/en' || Astro.url.pathname.startsWith('/en/');
+const t = isEn
+  ? { pergunta: 'Was this page helpful?', sim: 'Yes', nao: 'No', obrigado: 'Thanks for the feedback!' }
+  : { pergunta: 'Esta página ajudou?', sim: 'Sim', nao: 'Não', obrigado: 'Obrigado pelo retorno!' };
+const botao =
+  'rounded-lg border border-brand-line bg-brand-surface px-3 py-1.5 text-sm font-medium text-brand-fg shadow-card transition hover:border-brand-red/40 hover:text-brand-red-on-dark';
+---
+
+<div class="not-prose mt-10 flex flex-wrap items-center gap-3 text-sm text-brand-fg-2" data-ajudou>
+  <span data-ajudou-pergunta>{t.pergunta}</span>
+  <button type="button" data-voto="1" class={botao}>👍 {t.sim}</button>
+  <button type="button" data-voto="0" class={botao}>👎 {t.nao}</button>
+  <span data-ajudou-obrigado class="hidden font-medium text-brand-fg" role="status">{t.obrigado}</span>
+</div>
+
+<script>
+  import { registrar, enviar } from '../lib/telemetria.mjs';
+
+  document.querySelectorAll<HTMLElement>('[data-ajudou]').forEach((box) => {
+    const chave = 'sin_voto:' + location.pathname;
+    const agradecer = () => {
+      box.querySelectorAll('button, [data-ajudou-pergunta]').forEach((el) => el.classList.add('hidden'));
+      box.querySelector('[data-ajudou-obrigado]')?.classList.remove('hidden');
+    };
+    let jaVotou = false;
+    try { jaVotou = sessionStorage.getItem(chave) !== null; } catch {}
+    if (jaVotou) return agradecer();
+
+    box.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-voto]');
+      if (!b) return;
+      registrar('ajudou', location.pathname, Number(b.dataset.voto));
+      enviar();
+      try { sessionStorage.setItem(chave, b.dataset.voto ?? ''); } catch {}
+      agradecer();
+    });
+  });
+</script>
