@@ -68,12 +68,35 @@ export function ranquear(itens, consulta, lang = 'pt') {
 }
 
 /**
+ * A pessoa está perguntando como abrir um chamado / falar com o suporte do manual?
+ * Nesse caso o Dentinho responde com o texto fixo do box "Não encontrou o que precisava?"
+ * e o botão de chamado, sem passar pela IA.
+ * ponytail: heurística por palavras. Perguntas sobre os chamados DO SISTEMA (Freshdesk no
+ * TDC, ticket do Ignition, bug no Azure) ficam de fora pela lista de exclusão; se aparecer
+ * outro caso, acrescentar ali.
+ */
+export function querSuporte(pergunta) {
+  const p = normalizar(pergunta);
+  if (/freshdesk|fresh desk|\btdc\b|troca|devolu|ocorrenc|pfcq|ignition|azure|devops|\bbug\b|\bpbi\b/.test(p)) return false;
+  return (
+    /\b(abr\w*|abertura|cri\w*|registr\w*|fazer|faco|mandar|enviar)\b.{0,30}\b(chamado|ticket)\b/.test(p) ||
+    /\b(chamado|ticket)\b.{0,40}\b(suporte|manual)\b/.test(p) ||
+    /\bfal(ar|o) com (o |a )?(suporte|atendimento|alguem)\b|\bcontat\w* (com |d)?(o |a )?suporte\b/.test(p) ||
+    /\b(open|create|raise|submit)\b.{0,20}\bticket\b|\bcontact support\b|\btalk to (support|someone)\b/.test(p)
+  );
+}
+
+/**
  * "Não encontrei no manual" (pergunta do sistema sem resposta): o chat mostra um botão
  * de chamado de verdade. Devolve { ticket, texto } — ticket=true nesse caso, e o texto
  * sem o rótulo do botão que o modelo às vezes cola solto no fim da resposta.
  */
 export function semAchado(resposta) {
-  const ticket = /n[ãa]o encontrei|did(n't| not) find|could(n't| not) find/i.test(resposta.slice(0, 200));
+  // Liga o botão quando a resposta diz "não encontrei" OU quando ela promete o botão
+  // ("logo abaixo da minha resposta") — senão o texto aponta para um botão que não existe.
+  const ticket =
+    /n[ãa]o encontrei|did(n't| not) find|could(n't| not) find/i.test(resposta.slice(0, 200)) ||
+    /(bot[ãa]o|recurso|op[çc][ãa]o)[^.]{0,60}(logo )?abaixo|abaixo d[ae] (minha |sua )?resposta|(button|option)[^.]{0,60}(right )?below|below (my|this|your) answer/i.test(resposta);
   const texto = ticket
     ? resposta.replace(/[\s"'“”*]*(pergunte\s*\/\s*abra (um )?chamado|ask\s*\/\s*open a ticket)[\s"'“”*.!]*$/i, '').trim()
     : resposta;

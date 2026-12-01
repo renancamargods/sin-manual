@@ -7,21 +7,11 @@
 // Para trocar por Azure DevOps / ferramenta de chamado, basta alterar o
 // destino (SUPPORT_TARGET) e, se for uma URL http, o script abre em nova aba.
 import Icon from './Icon.astro';
-import { SUPPORT_TARGET } from '../data/suporte';
+import { SUPPORT_TARGET, SUPORTE_TEXTO } from '../data/suporte.mjs';
 
 const isEn = Astro.url.pathname === '/en' || Astro.url.pathname.startsWith('/en/');
 
-const t = isEn
-  ? {
-      title: "Didn't find what you needed?",
-      text: 'Ask your question or open a support ticket. We answer — and if it makes sense, it becomes part of this manual.',
-      button: 'Ask / Open a ticket',
-    }
-  : {
-      title: 'Não encontrou o que precisava?',
-      text: 'Faça sua pergunta ou abra um chamado para o suporte. A gente responde — e, se fizer sentido, isso vira conteúdo do manual.',
-      button: 'Pergunte / Abra chamado',
-    };
+const t = SUPORTE_TEXTO[isEn ? 'en' : 'pt'];
 ---
 
 <aside

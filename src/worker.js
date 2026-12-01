@@ -5,7 +5,8 @@
 // A IA usa Workers AI (binding AI) — cota grátis da Cloudflare, sem chave externa.
 // Nunca versionar senha/credenciais aqui.
 
-import { ranquear, fontesCitadas, semAchado } from './lib/busca.mjs';
+import { ranquear, fontesCitadas, semAchado, querSuporte } from './lib/busca.mjs';
+import { SUPORTE_TEXTO } from './data/suporte.mjs';
 import { limparEvento, parametros, SQL_TABELA, SQL_INDICE, SQL_INSERIR, CONSULTAS } from './lib/eventos.mjs';
 
 // Caminhos protegidos: /tecnico, /en/tecnico e tudo abaixo deles.
@@ -205,6 +206,17 @@ async function tratarChat(request, env, url, exec) {
   const pergunta = String(corpo?.message ?? '').trim().slice(0, MAX_PERGUNTA);
   const lang = corpo?.lang === 'en' ? 'en' : 'pt';
   if (!pergunta) return json({ error: 'Pergunta vazia.' }, 400);
+
+  // "Como abro um chamado?" / "quero falar com o suporte": responde com o texto do box
+  // "Não encontrou o que precisava?" e o botão de chamado — sem IA, sempre igual.
+  if (querSuporte(pergunta)) {
+    const s = SUPORTE_TEXTO[lang];
+    exec.waitUntil(gravarEventos(env, [limparEvento(
+      { tipo: 'chat', texto: pergunta, n: 0, extra: { suporte: true } },
+      { sessao: corpo?.sessao, lang, pagina: corpo?.pagina },
+    )].filter(Boolean)));
+    return json({ answer: `**${s.title}**\n\n${s.text}`, sources: [], ticket: true });
+  }
 
   // Contexto do simulador (Dentinho ativo): tela/etapa/variante em que o usuário treina.
   const ctx = (corpo && typeof corpo.contexto_sim === 'object' && corpo.contexto_sim) ? corpo.contexto_sim : null;

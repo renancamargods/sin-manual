@@ -2,7 +2,7 @@
 // "Dentinho" — assistente de IA do manual. Botão flutuante + painel lateral.
 // Fala com POST /api/chat (Worker + Workers AI). Em `astro dev` a rota não
 // existe (só no Worker) — testar com `wrangler dev` ou no site publicado.
-import { SUPPORT_TARGET } from '../data/suporte';
+import { SUPPORT_TARGET, SUPORTE_TEXTO } from '../data/suporte.mjs';
 
 const path = Astro.url.pathname;
 const isEn = path === '/en' || path.startsWith('/en/');
@@ -16,7 +16,7 @@ const t = isEn
       placeholder: 'Ask about a screen, field or routine…',
       send: 'Send',
       sources: 'Sources',
-      ticket: 'Ask / Open a ticket',
+      ticket: SUPORTE_TEXTO.en.button,
       error: 'Something went wrong. Please try again.',
       thinking: [
         'Hold on, let me think… 🤔',
@@ -35,7 +35,7 @@ const t = isEn
       placeholder: 'Pergunte sobre uma tela, campo ou rotina…',
       send: 'Enviar',
       sources: 'Fontes',
-      ticket: 'Pergunte / Abra chamado',
+      ticket: SUPORTE_TEXTO.pt.button,
       error: 'Algo deu errado. Tente novamente.',
       thinking: [
         'Calma, deixa eu pensar… 🤔',
@@ -113,7 +113,7 @@ const t = isEn
     <form data-dentinho-form class="flex items-end gap-2 border-t border-brand-line p-3">
       <textarea
         data-dentinho-input
-        rows="1"
+        rows="2"
         placeholder={t.placeholder}
         class="max-h-28 flex-1 resize-none rounded-lg border border-brand-line bg-brand-bg px-3 py-2 text-sm text-brand-fg outline-none placeholder:text-brand-muted focus:border-brand-red/50 focus:ring-2 focus:ring-brand-red/15"
       ></textarea>
@@ -339,7 +339,7 @@ const t = isEn
           body: JSON.stringify({ message: q, lang, contexto_sim, history: historico.slice(-4), pagina: location.pathname, sessao: sessaoId() }),
         });
         const data = await r.json().catch(() => ({}));
-        thinking.remove();
+        thinking.parentElement.remove(); // tira a bolha "pensando…" inteira (antes ficava um vão vazio)
         // 404 = sem Worker (astro dev): o Dentinho só responde no site publicado ou no `wrangler dev`.
         if (r.status === 404) {
           bubble(lang === 'en'
@@ -353,7 +353,7 @@ const t = isEn
           if (data.answer) historico.push({ role: 'user', content: q }, { role: 'assistant', content: data.answer });
         }
       } catch {
-        thinking.remove();
+        thinking.parentElement.remove(); // tira a bolha "pensando…" inteira (antes ficava um vão vazio)
         bubble(T.error, 'bot');
       } finally {
         busy = false;
