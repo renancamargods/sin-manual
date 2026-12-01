@@ -5,7 +5,7 @@
 // A IA usa Workers AI (binding AI) — cota grátis da Cloudflare, sem chave externa.
 // Nunca versionar senha/credenciais aqui.
 
-import { ranquear, fontesCitadas } from './lib/busca.mjs';
+import { ranquear, fontesCitadas, semAchado } from './lib/busca.mjs';
 
 // Caminhos protegidos: /tecnico, /en/tecnico e tudo abaixo deles.
 // Também protege o índice de busca, que embute o corpo das páginas técnicas.
@@ -273,7 +273,7 @@ async function tratarChat(request, env, url) {
 How to answer:
 - Interpret the intent even if vague. "What is X?" → explain what it is and on which **screen/module** it lives. "How do I do / create X?" → give the step-by-step from the context (screen, main fields, buttons).
 - If the exact answer isn't written but the context has RELATED info, still help and point to the most relevant screen.
-- If the question IS about the S.I.N system but NOTHING in the context answers it: say you did not find this in the manual and point to the "Ask / Open a ticket" option at the bottom of the page. Do NOT say you only handle the manual (they did ask about the system). Only name a screen if it is clearly about the SAME subject; never suggest a screen just because it shares a word.
+- If the question IS about the S.I.N system but NOTHING in the context answers it: say you did not find this in the manual and mention that a ticket button appears right below your answer (do not write the name of the button). Do NOT say you only handle the manual (they did ask about the system). Only name a screen if it is clearly about the SAME subject; never suggest a screen just because it shares a word.
 - If the question is NOT about using the S.I.N system (programming, general knowledge, infrastructure such as servers or databases, other software): do not answer it on the merits and do not list screens; say briefly that you only handle the S.I.N manual and invite a question about the system. Questions about login, the access password and the S.I.N password policy ARE about the system.
 - Never say "context", "provided context" or "excerpts" to the user: for them it is "the manual".
 - Never invent field/button names that aren't in the context.
@@ -286,7 +286,7 @@ ${contexto}`
 Como responder:
 - Interprete a intenção mesmo que vaga. "O que é X?" → explique o que é e em qual **tela/módulo** fica. "Como faço / criar X?" → passo a passo a partir do contexto (tela, campos principais, botões).
 - Se a resposta exata não estiver escrita mas o contexto tiver algo RELACIONADO, ajude mesmo assim e aponte a tela mais relevante.
-- Se a pergunta É sobre o sistema S.I.N mas NADA no contexto a responde: diga que não encontrou isso no manual e indique o "Pergunte / Abra chamado" no fim da página. NÃO diga que só cuida do manual (a pessoa perguntou sobre o sistema). Só cite uma tela se ela tratar claramente do MESMO assunto; nunca sugira uma tela só porque tem uma palavra parecida.
+- Se a pergunta É sobre o sistema S.I.N mas NADA no contexto a responde: diga que não encontrou isso no manual e avise que o botão de chamado aparece logo abaixo da sua resposta (não escreva o nome do botão). NÃO diga que só cuida do manual (a pessoa perguntou sobre o sistema). Só cite uma tela se ela tratar claramente do MESMO assunto; nunca sugira uma tela só porque tem uma palavra parecida.
 - Se a pergunta NÃO for sobre o uso do sistema S.I.N (programação, conhecimentos gerais, infraestrutura como servidor ou banco de dados, outros softwares): não responda o mérito e não liste telas; diga em uma frase que você só cuida do manual do S.I.N e convide a perguntar sobre o sistema. Dúvidas sobre login, senha de acesso e política de senha do S.I.N SÃO sobre o sistema.
 - Nunca diga "contexto", "contexto fornecido" ou "trechos" para o usuário: para ele isso é "o manual".
 - Nunca invente nomes de campos/botões que não estejam no contexto.
@@ -301,12 +301,12 @@ ${contexto}`;
       lang === 'en'
         ? `You are "Dentinho", the friendly assistant of the S.I.N Implant System manual. The user's message is probably NOT about the manual's content (screens, fields, routines).
 - If it's small talk, a compliment, or about you (how are you, how's the learning going): reply briefly, warmly and humanly, then invite them to ask about the system. Do NOT invent any system information.
-- If it IS about the S.I.N system (a screen, field, error, routine) but you have no manual content for it: say plainly that you did not find this in the manual, do NOT guess, and suggest the "Ask / Open a ticket" option at the bottom of the page.
+- If it IS about the S.I.N system (a screen, field, error, routine) but you have no manual content for it: say plainly that you did not find this in the manual, do NOT guess, and mention that a ticket button appears right below your answer (do not write the name of the button).
 - If it's off-topic (programming, general knowledge, other software, life, etc.): do NOT answer it on the merits. Gently and playfully dodge: say that's a job for another tooth (a specialist) and that you only know the S.I.N manual, then ask for a question about the system's screens/routines.
 Be brief, friendly, answer in English, and do not cite any pages.`
         : `Você é o "Dentinho", assistente simpático do manual do S.I.N Implant System. A mensagem do usuário provavelmente NÃO é sobre o conteúdo do manual (telas, campos, rotinas).
 - Se for conversa, elogio ou sobre você (como vai, como está o aprendizado): responda de forma curta, simpática e humana, e convide a pessoa a perguntar sobre o sistema. NÃO invente informações do sistema.
-- Se FOR sobre o sistema S.I.N (uma tela, campo, erro, rotina) mas você não tem conteúdo do manual para isso: diga com clareza que não encontrou isso no manual, NÃO chute, e sugira o "Pergunte / Abra chamado" no fim da página.
+- Se FOR sobre o sistema S.I.N (uma tela, campo, erro, rotina) mas você não tem conteúdo do manual para isso: diga com clareza que não encontrou isso no manual, NÃO chute, e avise que o botão de chamado aparece logo abaixo da sua resposta (não escreva o nome do botão).
 - Se for assunto fora do manual (programação, conhecimentos gerais, outros softwares, vida, etc.): NÃO responda o mérito. Dê uma "ensaboada" leve e bem-humorada: diga que isso é com outro dente (um especialista) e que você só manja do manual do S.I.N, e peça uma pergunta sobre as telas/rotinas do sistema. Ex.: "Eita, essa aí é com outro dente! 🦷 Eu só manjo do manual do S.I.N — me pergunta algo das telas do sistema que eu te ajudo!"
 Seja breve e simpático, responda em português e NÃO cite páginas.`;
   }
@@ -342,6 +342,11 @@ Seja breve e simpático, responda em português e NÃO cite páginas.`;
     );
   }
 
+  // "Não encontrei no manual": o chat mostra um botão de chamado (ticket) e a resposta
+  // sai sem o rótulo do botão colado no fim.
+  const achado = semAchado(resposta);
+  resposta = achado.texto;
+
   // Só cita páginas quando o manual realmente cobre o assunto.
   // Uma fonte por página (várias seções da mesma página viram um link só).
   // Recusa ou "não encontrei" (no começo da resposta) sai sem links: fonte ali só confunde.
@@ -352,7 +357,7 @@ Seja breve e simpático, responda em português e NÃO cite páginas.`;
   const vistos = new Set();
   const paginas = ranque.filter((r) => !vistos.has(r.it.href) && vistos.add(r.it.href)).map((r) => ({ title: r.it.page, href: r.it.href }));
   const sources = forte && !semResposta ? fontesCitadas(paginas, resposta) : [];
-  return json({ answer: resposta, sources });
+  return json({ answer: resposta, sources, ticket: achado.ticket });
 }
 
 export default {

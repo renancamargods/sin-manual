@@ -7,11 +7,9 @@
 // Para trocar por Azure DevOps / ferramenta de chamado, basta alterar o
 // destino (SUPPORT_TARGET) e, se for uma URL http, o script abre em nova aba.
 import Icon from './Icon.astro';
+import { SUPPORT_TARGET } from '../data/suporte';
 
 const isEn = Astro.url.pathname === '/en' || Astro.url.pathname.startsWith('/en/');
-
-// Destino do chamado. Provisório — trocar pelo e-mail/URL oficial do suporte.
-const SUPPORT_TARGET = 'mailto:manual.sinsales@gmail.com';
 
 const t = isEn
   ? {

@@ -2,6 +2,8 @@
 // "Dentinho" — assistente de IA do manual. Botão flutuante + painel lateral.
 // Fala com POST /api/chat (Worker + Workers AI). Em `astro dev` a rota não
 // existe (só no Worker) — testar com `wrangler dev` ou no site publicado.
+import { SUPPORT_TARGET } from '../data/suporte';
+
 const path = Astro.url.pathname;
 const isEn = path === '/en' || path.startsWith('/en/');
 
@@ -14,6 +16,7 @@ const t = isEn
       placeholder: 'Ask about a screen, field or routine…',
       send: 'Send',
       sources: 'Sources',
+      ticket: 'Ask / Open a ticket',
       error: 'Something went wrong. Please try again.',
       thinking: [
         'Hold on, let me think… 🤔',
@@ -32,6 +35,7 @@ const t = isEn
       placeholder: 'Pergunte sobre uma tela, campo ou rotina…',
       send: 'Enviar',
       sources: 'Fontes',
+      ticket: 'Pergunte / Abra chamado',
       error: 'Algo deu errado. Tente novamente.',
       thinking: [
         'Calma, deixa eu pensar… 🤔',
@@ -45,7 +49,7 @@ const t = isEn
     };
 ---
 
-<div id="dentinho" data-lang={isEn ? 'en' : 'pt'}>
+<div id="dentinho" data-lang={isEn ? 'en' : 'pt'} data-ticket-target={SUPPORT_TARGET}>
   <!-- Botão flutuante -->
   <button
     type="button"
@@ -252,6 +256,35 @@ const t = isEn
       scroll();
     }
 
+    // Botão de chamado de verdade, mostrado quando o Dentinho não achou a resposta no
+    // manual. Mesmo destino do box "Pergunte / Abra chamado" do fim das páginas, já
+    // levando a página, o endereço e a pergunta que ficou sem resposta.
+    function ticket(pergunta) {
+      const target = root.dataset.ticketTarget || '';
+      if (!target) return;
+      const page = (document.title || '').replace(' · Manual S.I.N.', '').trim() || 'Manual';
+      const a = document.createElement('a');
+      const NL = String.fromCharCode(10);
+      if (target.indexOf('mailto:') === 0) {
+        const subject = (lang === 'en' ? 'Question / Ticket - S.I.N Manual: ' : 'Pergunta / Chamado - Manual S.I.N: ') + page;
+        const body = lang === 'en'
+          ? ['Page: ' + page, 'URL: ' + location.href, '', 'My question (the assistant did not find it in the manual):', pergunta, ''].join(NL)
+          : ['Página: ' + page, 'Endereço: ' + location.href, '', 'Minha pergunta (o Dentinho não encontrou no manual):', pergunta, ''].join(NL);
+        a.href = target + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      } else {
+        a.href = target + (target.indexOf('?') === -1 ? '?' : '&') + 'origem=' + encodeURIComponent(location.href);
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+      a.textContent = T.ticket + ' →';
+      a.className = 'ml-1 inline-flex w-fit items-center rounded-lg border border-brand-red/40 bg-brand-red/10 px-3 py-1.5 text-xs font-semibold text-brand-red-on-dark transition hover:bg-brand-red/20';
+      a.setAttribute('data-dentinho-ticket', '');
+      const wrap = document.createElement('div');
+      wrap.appendChild(a);
+      messages.appendChild(wrap);
+      scroll();
+    }
+
     function openPanel() {
       panel.classList.remove('hidden');
       panel.classList.add('flex');
@@ -306,6 +339,7 @@ const t = isEn
         else if (!r.ok || data.error) { bubble(data.error || T.error, 'bot'); }
         else {
           bubble(data.answer || T.error, 'bot', true); sources(data.sources);
+          if (data.ticket) ticket(q);
           if (data.answer) historico.push({ role: 'user', content: q }, { role: 'assistant', content: data.answer });
         }
       } catch {

@@ -68,6 +68,19 @@ export function ranquear(itens, consulta, lang = 'pt') {
 }
 
 /**
+ * "Não encontrei no manual" (pergunta do sistema sem resposta): o chat mostra um botão
+ * de chamado de verdade. Devolve { ticket, texto } — ticket=true nesse caso, e o texto
+ * sem o rótulo do botão que o modelo às vezes cola solto no fim da resposta.
+ */
+export function semAchado(resposta) {
+  const ticket = /n[ãa]o encontrei|did(n't| not) find|could(n't| not) find/i.test(resposta.slice(0, 200));
+  const texto = ticket
+    ? resposta.replace(/[\s"'“”*]*(pergunte\s*\/\s*abra (um )?chamado|ask\s*\/\s*open a ticket)[\s"'“”*.!]*$/i, '').trim()
+    : resposta;
+  return { ticket, texto };
+}
+
+/**
  * Fontes a mostrar sob a resposta do Dentinho: das páginas que entraram no contexto
  * (já em ordem de relevância), só as que a resposta CITA pelo título — no máximo 3.
  * Se a resposta não cita nenhuma, mostra a mais relevante.
