@@ -139,6 +139,13 @@ const backToModule =
   route.section === 'modulos' && route.pageType === 'routine' && route.module
     ? { href: L(`/modulos/${route.module}`), label: modLabel(route.module) }
     : null;
+// Simulador desta tela (mesmo slug no módulo Simulador): vira o botão "Praticar" no topo do artigo.
+const simSlug = `simulador/${data.routeSlug.split('/').pop()}`;
+const simHref =
+  data.pageType === 'routine' && data.module !== 'simulador' &&
+  allDocs.some((d) => d.data.section === 'modulos' && d.data.routeSlug === simSlug)
+    ? `/en/modulos/${simSlug}`
+    : null;
 ---
 
 <DocsLayout
@@ -157,6 +164,19 @@ const backToModule =
         Portuguese content is shown below.
       </p>
     </div>
+  )}
+
+  {simHref && (
+    <a
+      href={simHref}
+      class="not-prose mb-6 flex items-center justify-between gap-3 rounded-xl2 border border-brand-red/30 bg-brand-red/10 px-4 py-3 transition hover:bg-brand-red/15"
+    >
+      <span>
+        <span class="block text-sm font-semibold text-brand-fg">▶ Practice this screen</span>
+        <span class="block text-xs text-brand-muted">Guided training, step by step. Nothing is saved in the system.</span>
+      </span>
+      <span class="text-brand-red-on-dark" aria-hidden="true">→</span>
+    </a>
   )}
 
   <Content />

@@ -5,6 +5,8 @@
 // A IA usa Workers AI (binding AI) — cota grátis da Cloudflare, sem chave externa.
 // Nunca versionar senha/credenciais aqui.
 
+import { ranquear } from './lib/busca.mjs';
+
 // Caminhos protegidos: /tecnico, /en/tecnico e tudo abaixo deles.
 // Também protege o índice de busca, que embute o corpo das páginas técnicas.
 const PROTECTED = [
@@ -20,7 +22,7 @@ const AI_MODELS = [
 ];
 const MAX_PERGUNTA = 1000; // limita abuso/custo
 const TOP_TRECHOS = 8;
-const LIMIAR_FORTE = 6; // score mínimo p/ considerar que o manual cobre o assunto
+const LIMIAR_FORTE = 8; // score mínimo p/ considerar que o manual cobre o assunto
 
 function precisaAutenticar(pathname) {
   return PROTECTED.some((re) => re.test(pathname));
@@ -80,60 +82,6 @@ function normalizarHref(h) {
   return String(h ?? '').replace(/\/$/, '').replace(/^\/en(?=\/)/, '');
 }
 
-// Palavras-vazias: não ajudam a relevância e poluem (ex.: "que" casando dentro
-// de "etiQUEtas"). Ficam de fora dos termos de busca.
-const STOPWORDS = new Set([
-  // PT
-  'o','a','os','as','um','uma','uns','umas','de','do','da','dos','das','e','ou','que','qual','quais',
-  'como','onde','quando','quem','porque','por','pra','para','no','na','nos','nas','em','com','sem','ao',
-  'aos','se','sua','seu','suas','seus','meu','minha','isso','este','esta','esse','essa','aquele','aquela',
-  'eu','voce','vc','ele','ela','eles','elas','nos','tem','ter','ser','estar','quero','queria','gostaria',
-  'preciso','saber','sobre','fazer','faz','ver','dar','me','te','lhe','la','ali','aqui','mais','menos','ja',
-  // genéricas demais neste manual (casam quase tudo)
-  'manual','sistema','sistemas','sin','implant','app','aplicativo','tela','telas','pagina','paginas',
-  // EN
-  'the','a','an','of','to','is','are','was','were','be','how','what','where','when','who','why','which',
-  'i','do','does','my','me','for','in','on','and','or','can','with','about','want','need','know','make',
-  'see','this','that','it','as','at','by','from','your','you',
-  'manual','system','screen','screens','page','pages','app',
-]);
-
-// Extrai termos úteis: normaliza, tira pontuação/stopwords, remove plural simples.
-function termosDaBusca(pergunta) {
-  const brutos = normalizar(pergunta).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/);
-  const vistos = new Set();
-  const termos = [];
-  for (let t of brutos) {
-    if (t.length < 3 || STOPWORDS.has(t)) continue;
-    if (t.length > 3 && t.endsWith('s')) t = t.slice(0, -1); // plural → singular
-    if (t.length < 3 || vistos.has(t)) continue;
-    vistos.add(t);
-    termos.push(t);
-  }
-  return termos;
-}
-
-// Casa por INÍCIO de palavra (\b + prefixo): "pedido" casa "pedido"/"pedidos",
-// mas "que" não casa dentro de "etiquetas". Pesa título > meta > corpo e conta
-// termos DISTINTOS (uma página que cobre 2 termos ganha de outra que repete 1).
-function pontuar(item, matchers) {
-  const titulo = normalizar(item.title);
-  const meta = normalizar([item.description, item.module, ...(item.keywords ?? [])].join(' '));
-  const corpo = normalizar(item.content ?? '');
-  let score = 0;
-  let distintos = 0;
-  for (const re of matchers) {
-    let aqui = 0;
-    if (re.test(titulo)) aqui += 4;
-    if (re.test(meta)) aqui += 2;
-    if (re.test(corpo)) aqui += 1;
-    if (aqui > 0) distintos += 1;
-    score += aqui;
-  }
-  // bônus por cobrir vários termos distintos da pergunta
-  return score + distintos * 2;
-}
-
 // Carrega um índice de busca servido como asset estático (contorna o Basic Auth
 // do Worker chamando ASSETS direto — o acesso é controlado aqui no código).
 async function carregarIndice(env, origin, caminho) {
@@ -154,10 +102,10 @@ function escolher(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-function respostaSocial(perguntaNorm, nPalavras, lang) {
+function respostaSocial(perguntaNorm, nPalavras, lang, permitirFutebol) {
   // Easter egg: futebol → o time do Dentinho é o Sport Clube S.I.N (o Gavião).
   const futebol = /(corinthi|timao|coringao|gaviao|gavioes|aguia|fiel|palmeir|verdao|flameng|mengao|fluminense|vasco|botafog|gremio|cruzeiro|santos|sao paulo fc|futebol|libertadores|brasileirao|champions|torcid|escalac|craque|camisa 10|\bgol\b|\btime\b)/;
-  if (futebol.test(perguntaNorm)) {
+  if (permitirFutebol && futebol.test(perguntaNorm)) {
     return lang === 'en'
       ? escolher([
           '🦷 Go, Sport Clube S.I.N — the team of teeth! Now, how about a question on the S.I.N manual?',
@@ -260,45 +208,50 @@ async function tratarChat(request, env, url) {
   // Contexto do simulador (Dentinho ativo): tela/etapa/variante em que o usuário treina.
   const ctx = (corpo && typeof corpo.contexto_sim === 'object' && corpo.contexto_sim) ? corpo.contexto_sim : null;
 
-  // Conversa social (saudação/elogio/crítica): responde humano, sem RAG nem IA.
-  const pergNorm = normalizar(pergunta);
-  const nPalavras = pergNorm.split(/\s+/).filter(Boolean).length;
-  const social = respostaSocial(pergNorm, nPalavras, lang);
-  if (social) return json({ answer: social, sources: [] });
+  // Histórico curto (as 2 últimas trocas) para perguntas de continuação ("e se for PJ?").
+  const historico = (Array.isArray(corpo?.history) ? corpo.history : [])
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+    .slice(-4)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_PERGUNTA) }));
+  const perguntaAnterior = [...historico].reverse().find((m) => m.role === 'user')?.content ?? '';
 
-  // Índice público sempre; técnico só se a requisição estiver autenticada.
+  // Índice POR SEÇÃO. Público sempre; técnico só se a requisição estiver autenticada.
   const autenticado = credenciaisOk(request, env);
-  const base = lang === 'en' ? '/en' : '';
-  const indices = [await carregarIndice(env, url.origin, `${base}/search-index.json`)];
-  if (autenticado) {
-    indices.push(await carregarIndice(env, url.origin, `/tecnico/search-index.json`));
-  }
-  const itens = indices.flat().filter((it) => (it.lang ?? 'pt') === lang);
+  const indices = [await carregarIndice(env, url.origin, '/chat-index.json')];
+  if (autenticado) indices.push(await carregarIndice(env, url.origin, '/tecnico/chat-index.json'));
+  const itens = indices.flat();
 
-  const termos = termosDaBusca(pergunta);
-  const matchers = termos.map((t) => new RegExp('\\b' + t));
-  const ranque = (matchers.length ? itens : [])
-    .map((item) => ({ item, score: pontuar(item, matchers) }))
-    .filter((r) => r.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, TOP_TRECHOS);
+  // A pergunta anterior entra na busca para a continuação achar a mesma tela.
+  let ranque = ranquear(itens, `${pergunta} ${perguntaAnterior}`, lang);
+
+  // Pergunta com cara de problema: as seções de solução sobem.
+  const pergNorm = normalizar(pergunta);
+  if (/(nao|erro|problema|bloque|trav|falh|recus|imped|cannot|can't|error|fail|block)/.test(pergNorm)) {
+    for (const r of ranque) if (/problemas comuns|faq|common (problems|issues)/i.test(r.it.h)) r.score += 3;
+    ranque.sort((a, b) => b.score - a.score);
+  }
+  // No máximo 3 seções por página, para o contexto não ser uma página só.
+  const porPagina = {};
+  ranque = ranque.filter((r) => (porPagina[r.it.href] = (porPagina[r.it.href] ?? 0) + 1) <= 3).slice(0, TOP_TRECHOS);
 
   const topScore = ranque.length ? ranque[0].score : 0;
   let forte = topScore >= LIMIAR_FORTE; // o manual realmente cobre o assunto?
 
-  // Dentinho ativo: se há contexto do simulador, garante a tela em foco no contexto
-  // (mesmo que a busca por palavra não a tenha trazido) e trata como coberto.
+  // Conversa social (saudação/elogio/crítica): responde humano, sem IA. A piada de
+  // futebol só vale quando a pergunta NÃO casa com o manual (ex.: "cliente de Santos" é pergunta).
+  const nPalavras = pergNorm.split(/s+/).filter(Boolean).length;
+  const social = respostaSocial(pergNorm, nPalavras, lang, !forte && !ctx);
+  if (social) return json({ answer: social, sources: [] });
+
+  // Dentinho ativo: se há contexto do simulador, garante seções da tela em foco
+  // (mesmo que a busca não as tenha trazido) e trata como coberto.
   if (ctx && ctx.href) {
     const alvo = normalizarHref(ctx.href);
-    if (alvo) {
-      const jaTem = ranque.some((r) => normalizarHref(r.item.href) === alvo);
-      if (!jaTem) {
-        const item = itens.find((it) => normalizarHref(it.href) === alvo);
-        if (item) ranque.unshift({ item, score: LIMIAR_FORTE });
-      }
-      if (ranque.length > TOP_TRECHOS) ranque.length = TOP_TRECHOS;
-      forte = ranque.length > 0;
+    if (alvo && !ranque.some((r) => normalizarHref(r.it.href) === alvo)) {
+      const daTela = itens.filter((it) => (it.lang ?? 'pt') === lang && normalizarHref(it.href) === alvo).slice(0, 3);
+      ranque = [...daTela.map((it) => ({ it, score: LIMIAR_FORTE })), ...ranque].slice(0, TOP_TRECHOS);
     }
+    forte = ranque.length > 0;
   }
 
   // Preâmbulo de foco: o Dentinho responde ancorado na etapa atual do treino.
@@ -312,7 +265,7 @@ async function tratarChat(request, env, url) {
   if (forte) {
     // Pergunta coberta pelo manual: responde com base no contexto.
     const contexto = ranque
-      .map((r, i) => `[${i + 1}] ${r.item.title} (${r.item.href})\n${(r.item.content ?? r.item.description ?? '').slice(0, 1500)}`)
+      .map((r, i) => `[${i + 1}] ${r.it.page}${r.it.h ? ' › ' + r.it.h : ''} (${r.it.href})\n${(r.it.content ?? '').slice(0, 1500)}`)
       .join('\n\n');
     sistema =
       lang === 'en'
@@ -342,10 +295,12 @@ ${contexto}`;
       lang === 'en'
         ? `You are "Dentinho", the friendly assistant of the S.I.N Implant System manual. The user's message is probably NOT about the manual's content (screens, fields, routines).
 - If it's small talk, a compliment, or about you (how are you, how's the learning going): reply briefly, warmly and humanly, then invite them to ask about the system. Do NOT invent any system information.
+- If it IS about the S.I.N system (a screen, field, error, routine) but you have no manual content for it: say plainly that you did not find this in the manual, do NOT guess, and suggest the "Ask / Open a ticket" option at the bottom of the page.
 - If it's off-topic (programming, general knowledge, other software, life, etc.): do NOT answer it on the merits. Gently and playfully dodge: say that's a job for another tooth (a specialist) and that you only know the S.I.N manual, then ask for a question about the system's screens/routines.
 Be brief, friendly, answer in English, and do not cite any pages.`
         : `Você é o "Dentinho", assistente simpático do manual do S.I.N Implant System. A mensagem do usuário provavelmente NÃO é sobre o conteúdo do manual (telas, campos, rotinas).
 - Se for conversa, elogio ou sobre você (como vai, como está o aprendizado): responda de forma curta, simpática e humana, e convide a pessoa a perguntar sobre o sistema. NÃO invente informações do sistema.
+- Se FOR sobre o sistema S.I.N (uma tela, campo, erro, rotina) mas você não tem conteúdo do manual para isso: diga com clareza que não encontrou isso no manual, NÃO chute, e sugira o "Pergunte / Abra chamado" no fim da página.
 - Se for assunto fora do manual (programação, conhecimentos gerais, outros softwares, vida, etc.): NÃO responda o mérito. Dê uma "ensaboada" leve e bem-humorada: diga que isso é com outro dente (um especialista) e que você só manja do manual do S.I.N, e peça uma pergunta sobre as telas/rotinas do sistema. Ex.: "Eita, essa aí é com outro dente! 🦷 Eu só manjo do manual do S.I.N — me pergunta algo das telas do sistema que eu te ajudo!"
 Seja breve e simpático, responda em português e NÃO cite páginas.`;
   }
@@ -355,6 +310,7 @@ Seja breve e simpático, responda em português e NÃO cite páginas.`;
   // Tenta o modelo primário (70B); se falhar ou vier vazio, cai pro próximo (8B).
   const mensagens = [
     { role: 'system', content: sistema },
+    ...historico,
     { role: 'user', content: pergunta },
   ];
   let resposta = '';
@@ -381,7 +337,11 @@ Seja breve e simpático, responda em português e NÃO cite páginas.`;
   }
 
   // Só cita páginas quando o manual realmente cobre o assunto.
-  const sources = forte ? ranque.map((r) => ({ title: r.item.title, href: r.item.href })) : [];
+  // Uma fonte por página (várias seções da mesma página viram um link só).
+  const vistos = new Set();
+  const sources = forte
+    ? ranque.filter((r) => !vistos.has(r.it.href) && vistos.add(r.it.href)).map((r) => ({ title: r.it.page, href: r.it.href }))
+    : [];
   return json({ answer: resposta, sources });
 }
 

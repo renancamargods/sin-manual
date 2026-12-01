@@ -122,6 +122,13 @@ const backToModule =
   data.section === 'modulos' && data.pageType === 'routine' && data.module
     ? { href: `/modulos/${data.module}`, label: getModule(data.module)?.label ?? data.moduleLabel ?? 'módulo' }
     : null;
+// Simulador desta tela (mesmo slug no módulo Simulador): vira o botão "Praticar" no topo do artigo.
+const simSlug = `simulador/${data.routeSlug.split('/').pop()}`;
+const simHref =
+  data.pageType === 'routine' && data.module !== 'simulador' &&
+  allDocs.some((d) => d.data.section === 'modulos' && d.data.routeSlug === simSlug)
+    ? `/modulos/${simSlug}`
+    : null;
 ---
 
 <DocsLayout
@@ -132,6 +139,19 @@ const backToModule =
   breadcrumb={breadcrumb}
   headings={headings}
 >
+  {simHref && (
+    <a
+      href={simHref}
+      class="not-prose mb-6 flex items-center justify-between gap-3 rounded-xl2 border border-brand-red/30 bg-brand-red/10 px-4 py-3 transition hover:bg-brand-red/15"
+    >
+      <span>
+        <span class="block text-sm font-semibold text-brand-fg">▶ Praticar esta tela</span>
+        <span class="block text-xs text-brand-muted">Treino guiado, passo a passo. Nada é salvo no sistema.</span>
+      </span>
+      <span class="text-brand-red-on-dark" aria-hidden="true">→</span>
+    </a>
+  )}
+
   <Content />
 
   {moduleDef && (

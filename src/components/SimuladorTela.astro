@@ -85,9 +85,10 @@ const regrasTela = (regrasData as Record<string, any[]>)[slug] ?? [];
   </div>
 </section>
 
-<style>
+<!-- is:global: a trilha, as fichas e os botões são criados via innerHTML e não recebem o escopo do Astro. Classes com prefixo tr-. -->
+<style is:global>
   .tr-trilha { display: flex; gap: 0; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; list-style: none; padding-left: 0; margin: 0; }
-  .tr-trilha li { position: relative; flex: 1 1 0; min-width: 92px; text-align: center; }
+  .tr-trilha li { list-style: none !important; /* vence o "1. 2." do .doc-prose ol li */ position: relative; flex: 1 1 0; min-width: 92px; text-align: center; }
   .tr-trilha li::before { content: ''; position: absolute; top: 18px; left: -50%; width: 100%; height: 2px; background: #2a313c; }
   .tr-trilha li:first-child::before { display: none; }
   .tr-dot { position: relative; z-index: 1; display: inline-flex; height: 38px; width: 38px; align-items: center; justify-content: center; border-radius: 9999px; border: 2px solid #2a313c; background: #161b22; font-size: 16px; cursor: default; }

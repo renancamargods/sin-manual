@@ -25,11 +25,14 @@ const { size = 'md', placeholder = 'Buscar tela, módulo ou dúvida frequente...
   </div>
   <div
     data-search-results
+    role="listbox"
     class="absolute left-0 right-0 top-full z-30 mt-2 hidden max-h-96 overflow-y-auto rounded-xl2 border border-brand-line bg-brand-surface p-2 shadow-card-hover"
   ></div>
 </div>
 
 <script>
+  import { buscar } from '../lib/busca.mjs';
+
   type SearchItem = {
     title: string;
     description: string;
@@ -38,6 +41,7 @@ const { size = 'md', placeholder = 'Buscar tela, módulo ou dúvida frequente...
     keywords: string[];
     content?: string;
     lang?: string;
+    sim?: string; // href do simulador desta tela, quando existe
   };
 
   // Idioma da página atual: em /en a busca só retorna resultados em inglês.
@@ -68,38 +72,7 @@ const { size = 'md', placeholder = 'Buscar tela, módulo ou dúvida frequente...
     return loading;
   }
 
-  const DIACRITICS_RANGE = String.fromCharCode(0x0300) + '-' + String.fromCharCode(0x036f);
-  const diacriticsPattern = new RegExp('[' + DIACRITICS_RANGE + ']', 'g');
-
-  function normalize(value: string): string {
-    return value
-      .normalize('NFD')
-      .replace(diacriticsPattern, '')
-      .toLowerCase();
-  }
-
-  function scoreItem(item: SearchItem, query: string): number {
-    const inTitle = normalize(item.title).includes(query) ? 4 : 0;
-    const inMeta = normalize(
-      [item.description, item.module, ...(item.keywords ?? [])].join(' '),
-    ).includes(query)
-      ? 2
-      : 0;
-    const inContent = normalize(item.content ?? '').includes(query) ? 1 : 0;
-    return inTitle + inMeta + inContent;
-  }
-
-  function search(items: SearchItem[], rawQuery: string): SearchItem[] {
-    const query = normalize(rawQuery.trim());
-    if (!query) return [];
-    return items
-      .filter((item) => (item.lang ?? 'pt') === currentLang)
-      .map((item) => ({ item, score: scoreItem(item, query) }))
-      .filter((r) => r.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 8)
-      .map((r) => r.item);
-  }
+  const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
   function renderResults(container: HTMLElement, results: SearchItem[], query: string) {
     if (!query.trim()) {
@@ -108,18 +81,22 @@ const { size = 'md', placeholder = 'Buscar tela, módulo ou dúvida frequente...
       return;
     }
     if (results.length === 0) {
-      container.innerHTML = `<p class="px-3 py-4 text-sm text-brand-muted">Nenhum resultado para "${query}".</p>`;
+      const msg = currentLang === 'en' ? 'No results for' : 'Nenhum resultado para';
+      container.innerHTML = `<p class="px-3 py-4 text-sm text-brand-muted">${msg} "${esc(query)}".</p>`;
       container.classList.remove('hidden');
       return;
     }
     container.innerHTML = results
       .map(
         (item) => `
-        <a href="${item.href}" class="block rounded-lg px-3 py-2.5 hover:bg-white/5">
-          <p class="text-xs font-semibold uppercase tracking-wide text-brand-red-on-dark">${item.module}</p>
-          <p class="text-sm font-semibold text-brand-fg">${item.title}</p>
-          <p class="mt-0.5 line-clamp-1 text-xs text-brand-muted">${item.description}</p>
-        </a>`,
+        <div class="flex items-center gap-2">
+          <a href="${item.href}" role="option" class="block min-w-0 flex-1 rounded-lg px-3 py-2.5 hover:bg-white/5 aria-selected:bg-white/10">
+            <p class="text-xs font-semibold uppercase tracking-wide text-brand-red-on-dark">${item.module}</p>
+            <p class="text-sm font-semibold text-brand-fg">${item.title}</p>
+            <p class="mt-0.5 line-clamp-1 text-xs text-brand-muted">${item.description}</p>
+          </a>
+          ${item.sim ? `<a href="${item.sim}" class="flex-shrink-0 rounded-full border border-brand-red/30 bg-brand-red/10 px-2.5 py-1 text-xs font-medium text-brand-red-on-dark hover:bg-brand-red/20">▶ ${currentLang === 'en' ? 'Practice' : 'Praticar'}</a>` : ''}
+        </div>`,
       )
       .join('');
     container.classList.remove('hidden');
@@ -133,7 +110,7 @@ const { size = 'md', placeholder = 'Buscar tela, módulo ou dúvida frequente...
     input.addEventListener('focus', () => loadIndex());
     input.addEventListener('input', async () => {
       const items = await loadIndex();
-      renderResults(results, search(items, input.value), input.value);
+      renderResults(results, buscar(items, input.value, currentLang) as SearchItem[], input.value);
     });
     document.addEventListener('click', (e) => {
       if (!wrapper.contains(e.target as Node)) {
@@ -144,6 +121,21 @@ const { size = 'md', placeholder = 'Buscar tela, módulo ou dúvida frequente...
       if (e.key === 'Escape') {
         results.classList.add('hidden');
         input.blur();
+        return;
+      }
+      // Setas percorrem os resultados; Enter abre o selecionado (ou o primeiro).
+      const links = [...results.querySelectorAll<HTMLAnchorElement>('a[role="option"]')];
+      if (!links.length) return;
+      const at = links.findIndex((l) => l.getAttribute('aria-selected') === 'true');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const desce = e.key === 'ArrowDown';
+        const prox = at < 0 ? (desce ? 0 : links.length - 1) : (at + (desce ? 1 : -1) + links.length) % links.length;
+        links.forEach((l, i) => l.setAttribute('aria-selected', String(i === prox)));
+        links[prox].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        (links[at] ?? links[0]).click();
       }
     });
   });

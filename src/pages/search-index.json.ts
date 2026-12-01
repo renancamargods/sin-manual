@@ -34,7 +34,18 @@ export const GET: APIRoute = async () => {
     ({ data }) => !data.draft && data.section !== 'tecnico',
   );
 
-  const items = entries.map((entry) => {
+  // Simulador de uma tela (mesmo slug da tela) não vira resultado próprio: entra
+  // como atalho "Praticar" (campo sim) no resultado da tela. Simuladores de
+  // processo, sem tela homônima, continuam como resultado.
+  const ultimo = (slug: string) => slug.split('/').pop() as string;
+  const ehSim = (e: (typeof entries)[number]) => e.data.module === 'simulador' && e.data.pageType === 'routine';
+  const chave = (e: (typeof entries)[number]) => `${e.data.lang ?? 'pt'}:${ultimo(e.data.routeSlug)}`;
+  const hrefDe = (e: (typeof entries)[number]) =>
+    `${(e.data.lang ?? 'pt') === 'en' ? '/en' : ''}/${e.data.section}/${e.data.routeSlug}`;
+  const telas = new Set(entries.filter((e) => e.data.pageType === 'routine' && !ehSim(e)).map(chave));
+  const simDe = new Map(entries.filter((e) => ehSim(e) && telas.has(chave(e))).map((e) => [chave(e), hrefDe(e)]));
+
+  const items = entries.filter((e) => !(ehSim(e) && telas.has(chave(e)))).map((entry) => {
     const lang = entry.data.lang ?? 'pt';
     const path = `/${entry.data.section}/${entry.data.routeSlug}`;
     return {
@@ -45,6 +56,7 @@ export const GET: APIRoute = async () => {
       lang,
       keywords: [...entry.data.keywords, ...entry.data.tags],
       content: toSearchText(entry.body ?? ''),
+      ...(!ehSim(entry) && entry.data.pageType === 'routine' && simDe.has(chave(entry)) ? { sim: simDe.get(chave(entry)) } : {}),
     };
   });
 

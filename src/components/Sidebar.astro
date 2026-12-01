@@ -1,6 +1,8 @@
 ---
 import Icon from './Icon.astro';
 import { manualPages, moduleEn, manualPageEn, tecnicoGroupEn, routineTitleEn, tecnicoSubEn, sortedModules, sortedRoutines, sortedTecnicoPages, sortedTecnicoSubPages, groupedTecnicoSubPages } from '../data/modules';
+import { generatedRoutines } from '../data/_simuladorGerados';
+const simGerados = new Set(generatedRoutines.map((r) => r.slug));
 
 interface Props {
   currentPath: string;
@@ -82,7 +84,7 @@ const unavailableClasses = 'text-brand-red-on-dark/70 cursor-not-allowed';
               </summary>
               {mod.routines.length > 0 && (
                 <ul class="mt-0.5 space-y-0.5 border-l border-brand-line pl-3">
-                  {sortedRoutines(mod, isEn).map((r) => {
+                  {sortedRoutines(mod, isEn).filter((r) => mod.id !== 'simulador' || !simGerados.has(r.slug)).map((r) => {
                     const href = `${moduleHref}/${r.slug}`;
                     const isAvailable = available.includes(r.slug);
                     const label = routineLabel(mod.id, r.slug, r.title);

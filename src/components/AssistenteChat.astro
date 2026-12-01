@@ -184,6 +184,7 @@ const t = isEn
     const input = root.querySelector('[data-dentinho-input]');
     let greeted = false;
     let busy = false;
+    const historico = []; // últimas trocas, para o Dentinho entender perguntas de continuação
 
     const scroll = () => { messages.scrollTop = messages.scrollHeight; };
 
@@ -292,12 +293,21 @@ const t = isEn
         const r = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: q, lang, contexto_sim }),
+          body: JSON.stringify({ message: q, lang, contexto_sim, history: historico.slice(-4) }),
         });
         const data = await r.json().catch(() => ({}));
         thinking.remove();
-        if (!r.ok || data.error) { bubble(data.error || T.error, 'bot'); }
-        else { bubble(data.answer || T.error, 'bot', true); sources(data.sources); }
+        // 404 = sem Worker (astro dev): o Dentinho só responde no site publicado ou no `wrangler dev`.
+        if (r.status === 404) {
+          bubble(lang === 'en'
+            ? 'I only answer on the published site — this local preview has no AI behind it. 🦷'
+            : 'Eu só respondo no site publicado — nesta prévia local não tem a IA por trás. 🦷', 'bot');
+        }
+        else if (!r.ok || data.error) { bubble(data.error || T.error, 'bot'); }
+        else {
+          bubble(data.answer || T.error, 'bot', true); sources(data.sources);
+          if (data.answer) historico.push({ role: 'user', content: q }, { role: 'assistant', content: data.answer });
+        }
       } catch {
         thinking.remove();
         bubble(T.error, 'bot');
