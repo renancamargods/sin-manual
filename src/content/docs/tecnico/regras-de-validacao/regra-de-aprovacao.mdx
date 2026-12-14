@@ -12,6 +12,7 @@ order: 16
 ---
 
 import Callout from '../../../../components/Callout.astro';
+import RegrasDoCodigo from '../../../../components/RegrasDoCodigo.astro';
 import DocTable from '../../../../components/DocTable.astro';
 
 ## Visão geral
@@ -44,3 +45,9 @@ Regras que a **Regra de Aprovação** e as suas **Etapas** exigem para salvar, d
 <Callout type="info" title="Onde isso é usado">
 A regra e as etapas montadas aqui definem o caminho de aprovação em fluxos como [Cadastro de Clientes - Sem Ignition](/tecnico/fluxos/cadastro-clientes-sem-ignition) e [Aprovação de Pedidos - Sem Ignition](/tecnico/fluxos/aprovacao-de-pedidos-sem-ignition).
 </Callout>
+
+## Regras lidas do código
+
+Tabela gerada a partir dos validadores do sistema, com o rótulo e a mensagem de erro que aparecem na tela. É atualizada sempre que as regras são lidas de novo do código; se alguma linha acima divergir desta tabela, vale esta.
+
+<RegrasDoCodigo telas={["regra-de-aprovacao"]} lang="pt" />

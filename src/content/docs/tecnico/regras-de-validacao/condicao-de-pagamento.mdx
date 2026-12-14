@@ -12,6 +12,7 @@ order: 10
 ---
 
 import Callout from '../../../../components/Callout.astro';
+import RegrasDoCodigo from '../../../../components/RegrasDoCodigo.astro';
 import DocTable from '../../../../components/DocTable.astro';
 
 ## Visão geral
@@ -31,3 +32,9 @@ Regras que a **Condição de Pagamento** exige para salvar, derivadas do validad
     ['Status', 'Obrigatório.'],
   ]}
 />
+
+## Regras lidas do código
+
+Tabela gerada a partir dos validadores do sistema, com o rótulo e a mensagem de erro que aparecem na tela. É atualizada sempre que as regras são lidas de novo do código; se alguma linha acima divergir desta tabela, vale esta.
+
+<RegrasDoCodigo telas={["condicao-de-pagamento"]} lang="pt" />

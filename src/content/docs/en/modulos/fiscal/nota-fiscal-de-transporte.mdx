@@ -1,0 +1,189 @@
+---
+section: modulos
+routeSlug: fiscal/nota-fiscal-de-transporte
+lang: en
+pageType: routine
+module: fiscal
+moduleLabel: Tax
+title: Transport Invoice
+description: "Request for the transport invoice from the ticket spreadsheet (returned items from the KA Portal), with sending to SAP and tracking of the steps until the invoice is authorized."
+routineType: Process
+permission: Yes
+impact: Issues an invoice in SAP (ZFAT order, billing document and transport invoice)
+keywords: [transport invoice, zfat, returned items, ka portal, ticket, service desk, carrier, send to sap, resend, rebill, stopped action needed]
+tags: [modulo-fiscal, processo]
+order: 5
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import QuickCards from '../../../../../components/QuickCards.astro';
+import DocTable from '../../../../../components/DocTable.astro';
+import FaqAccordion from '../../../../../components/FaqAccordion.astro';
+import DocControl from '../../../../../components/DocControl.astro';
+
+## Overview
+
+The **Transport Invoice** screen creates the request for the transport invoice of returned items. The request starts from the **spreadsheet that came with the Service Desk ticket** (the "Itens Devolvidos" export from the KA Portal, one spreadsheet per customer). Once saved, it is **sent to SAP**, which creates the **ZFAT order**, the **Billing document** and the **Transport invoice**. The screen shows which step the process is in and warns when it stops and needs action.
+
+<QuickCards
+  cards={[
+    { label: 'Purpose', title: 'Issue the transport invoice', text: 'Builds the request and follows SAP until the invoice is authorized.' },
+    { label: 'Use', title: 'Ticket spreadsheet', text: 'Items come from the KA Portal "Itens Devolvidos" spreadsheet.' },
+    { label: 'Caution', title: 'It issues an invoice', text: 'Sending to SAP issues an invoice; once sent, the request can no longer be changed.' },
+  ]}
+/>
+
+## When to use this screen
+
+- Create the transport invoice request for a return ticket.
+- Send the request to SAP and follow the steps.
+- Handle a request that stopped in SAP.
+
+## How to access
+
+Tax → Transport Invoice
+
+## Before you start
+
+- Have the **Service Desk ticket** number and the **.xlsx** spreadsheet exported from the KA Portal "Itens Devolvidos" screen, **without changing the columns**.
+- The spreadsheet must be for **a single customer**; the Clínica column must be "NAME - CODE".
+- The **carrier** that will pick up must be active and have a code in SAP.
+
+## Screen structure
+
+<DocTable
+  headers={['Area', 'What it shows', 'Note']}
+  rows={[
+    ['Search', 'List filters.', 'Collapsed by default; click to open.'],
+    ['Results', 'Number, Status, SAP step, Service Desk ticket, Customer, Pieces, Transport invoice, Created on and Created by.', 'Each row has the history and details actions.'],
+    ['"Request data" tab', 'Information, Ticket spreadsheet and Invoice items.', 'The Number is generated on save (e.g., NT13).'],
+    ['"Source invoices" tab', 'Full list of the source invoices of the items.', 'The transport invoice text cites only the first one; the full list is here.'],
+    ['"SAP return" tab', 'The three steps in SAP: ZFAT order, Billing document and Authorized invoice.', 'Refreshes every 10 seconds.'],
+    ['"Log" tab', 'What happened to the request.', '—'],
+  ]}
+/>
+
+## Main fields
+
+### Search filters
+
+<DocTable
+  headers={['Field', 'What it is for']}
+  rows={[
+    ['Number', 'Request number (e.g., NT13).'],
+    ['Service Desk ticket', 'Ticket number (e.g., SR-153668).'],
+    ['Customer', 'Customer code or name.'],
+    ['Status', 'Ready to send, Sending to SAP, Invoice authorized or Stopped: action needed.'],
+    ['Created from / Created until', 'Period in which the request was created.'],
+  ]}
+/>
+
+### Request data
+
+<DocTable
+  headers={['Field', 'What it is for', 'Rule']}
+  rows={[
+    ['Service Desk ticket', 'Ticket that originated the request.', 'Required.'],
+    ['Spreadsheet', 'KA Portal "Itens Devolvidos" .xlsx file.', 'Up to 10 MB; one customer per spreadsheet; columns unchanged.'],
+    ['Customer', 'Customer of the invoice.', 'Comes from the spreadsheet.'],
+    ['Carrier', 'Who will pick up.', 'Required; must be active and have a code in SAP.'],
+    ['Invoice items', 'Code, Description, Family, Batch, Qty, Serial numbers and Source invoice.', 'At least one item is needed; quantity greater than zero.'],
+  ]}
+/>
+
+<Callout type="info" title="Statuses">
+**Ready to send** — saved, not sent yet. **Sending to SAP** — in progress. **Invoice authorized** — completed. **Stopped: action needed** — SAP rejected a step.
+</Callout>
+
+## Main flows
+
+1. **Create** — click **"New"**, enter the ticket, choose the ticket spreadsheet and the carrier. The items are added to the list automatically; you can add an item by hand with **"Add item"**.
+2. **Check the warnings** — the system warns about **equipment** items, **quantity greater than the source invoice** and **source invoice not found in SAP**.
+3. **Save** — the request gets its number and becomes "Ready to send".
+4. **Send to SAP** — click **"Send to SAP"** and confirm. The process continues on its own; you can close the window.
+5. **Follow up** — on the **"SAP return"** tab or in the **"SAP step"** column of the list.
+6. **Reply to the ticket** — with the invoice authorized, reply to the ticket with the invoice.
+
+## Main actions
+
+<DocTable
+  headers={['Action', 'When to use', 'Caution']}
+  rows={[
+    ['New', 'To create a request.', '—'],
+    ['Add item', 'To add an item that did not come in the spreadsheet.', 'Without the source invoice, the item goes without reference on the order.'],
+    ['Replace spreadsheet', 'To replace the spreadsheet that was read.', 'Items added by hand are kept.'],
+    ['Send to SAP', 'To issue the invoice.', 'It issues an invoice; once sent, the request can no longer be changed or deleted.'],
+    ['Resend', 'When the request stopped in SAP and the reason has been fixed.', 'What was already created is not created again.'],
+    ['Rebill', 'When the tax team has already cancelled the invoice and reversed the billing document in SAP.', 'The same order gets a new billing document and invoice.'],
+  ]}
+/>
+
+## Main permissions
+
+<DocTable
+  headers={['Permission', 'Where it applies', 'Description']}
+  rows={[
+    ['Create', '"New" button', 'Without it, the system warns that your group is not allowed to create.'],
+    ['Change', 'Editing the request', 'Without it, the system warns that your group is not allowed to change.'],
+  ]}
+/>
+
+## Important behaviors
+
+<DocTable
+  headers={['Behavior', 'How it works', 'What to watch']}
+  rows={[
+    ['Warnings do not block', 'Quantity greater than the source invoice and invoice not found in SAP are warnings.', 'If it is correct, go ahead; if not, adjust or remove the item.'],
+    ['Equipment items', 'The invoice is usually only for implants and components; the system highlights equipment in yellow.', 'You decide: "Remove these items" or "Keep on the invoice".'],
+    ['Sending in the background', 'After sending, the process continues on its own.', 'The list shows the progress.'],
+    ['Sending turned off', 'Sending to SAP may be turned off in Feature Control.', 'The invoice stays saved; contact the system administrator.'],
+  ]}
+/>
+
+## Relation to other processes
+
+- **Carrier** — the selected carrier must be active and have a code in SAP.
+- **SAP** — the invoice is issued there; cancelling the invoice is, for now, done by hand in SAP.
+
+## What the screen does not do
+
+- It does not cancel the transport invoice: cancellation is done in SAP.
+- It does not accept a spreadsheet with more than one customer.
+
+## Common problems
+
+<DocTable
+  headers={['Problem', 'Possible cause', 'What to check']}
+  rows={[
+    ['"The spreadsheet could not be read."', 'File out of the standard', 'Upload the .xlsx exported from the KA Portal "Itens Devolvidos" screen, without changing the columns.'],
+    ['The spreadsheet has several customers', 'Export with more than one customer', 'Export one spreadsheet per customer in the KA Portal and upload one at a time.'],
+    ['"The selected carrier is inactive or has no SAP code."', 'Carrier registration', 'Choose another one or fix the carrier registration.'],
+    ['Status "Stopped: action needed"', 'SAP rejected a step', 'See the reason on the step in red on the "SAP return" tab, fix it in SAP and click "Resend".'],
+    ['I cannot change the request', 'It was already sent to SAP', 'Once sent, it can no longer be changed or deleted.'],
+    ['"No item has a source invoice."', 'The order needs at least one source invoice as reference', 'Add the source invoice to at least one item.'],
+  ]}
+/>
+
+## FAQ
+
+<FaqAccordion
+  items={[
+    { question: 'Where do the invoice items come from?', answer: 'From the KA Portal "Itens Devolvidos" spreadsheet that came with the ticket. You can also add an item by hand.' },
+    { question: 'Can I close the window after sending to SAP?', answer: 'Yes. The process continues on its own and the list shows the progress.' },
+    { question: 'What do I do when the request stops in SAP?', answer: 'See the reason on the "SAP return" tab, fix it in SAP and click "Resend".' },
+    { question: 'When do I use "Rebill"?', answer: 'When the tax team has already cancelled the invoice and reversed the billing document in SAP and a new billing document and invoice are needed for the same order.' },
+  ]}
+/>
+
+## Document control
+
+<DocControl
+  signers={[
+    { role: 'Prepared by', name: 'Renan Camargo', date: '14/12/2026' },
+    { role: 'Reviewed by', name: 'To be defined', date: 'To be defined' },
+    { role: 'Approved by', name: 'To be defined', date: 'To be defined' },
+  ]}
+  versions={[
+    { version: '1.0', date: '14/12/2026', author: 'Renan Camargo', description: 'Initial release of the Transport Invoice screen documentation.' },
+  ]}
+/>

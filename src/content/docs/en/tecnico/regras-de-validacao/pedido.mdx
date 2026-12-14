@@ -13,6 +13,7 @@ order: 2
 ---
 
 import Callout from '../../../../../components/Callout.astro';
+import RegrasDoCodigo from '../../../../../components/RegrasDoCodigo.astro';
 import DocTable from '../../../../../components/DocTable.astro';
 
 ## Overview
@@ -76,3 +77,9 @@ The whole commercial structure is required — **FVE**: Directorate, GNV, GR, GD
 <Callout type="info" title="Out of policy = approval, not an error">
 A valid order may still **not** be auto-approved: applying a **manual discount** on an item without policy/contract pushes the order **out of policy**, which requires approval. That is an approval flow, not a validation error — see [Order Approval - Without Ignition](/en/tecnico/fluxos/aprovacao-de-pedidos-sem-ignition) and the [Credit Engine](/en/tecnico/fluxos/motor-de-credito).
 </Callout>
+
+## Rules read from the code
+
+Table generated from the system validators, with the field label and the error message shown on screen. It is refreshed whenever the rules are read again from the code; if any row above differs from this table, this table prevails.
+
+<RegrasDoCodigo telas={["pedido","pedido-complemento"]} lang="en" />

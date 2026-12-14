@@ -1,0 +1,175 @@
+---
+section: modulos
+routeSlug: administrador/termos-de-aceite
+pageType: routine
+module: administrador
+moduleLabel: Administrador
+title: Termos de Aceite
+description: "Cadastro dos termos que a pessoa precisa aceitar (ex.: privacidade/LGPD), com versões publicadas, tipo de pessoa aplicável, obrigatoriedade e ordem de exibição."
+routineType: Cadastro
+permission: Sim
+impact: Define quais termos são exibidos para aceite e qual versão está valendo
+keywords: [termos de aceite, termo de aceite, lgpd, política de privacidade, declaração de veracidade, versão do termo, versão vigente, aceite, obrigatório]
+tags: [modulo-administrador, cadastro]
+order: 40
+---
+
+import Callout from '../../../../components/Callout.astro';
+import QuickCards from '../../../../components/QuickCards.astro';
+import DocTable from '../../../../components/DocTable.astro';
+import FaqAccordion from '../../../../components/FaqAccordion.astro';
+import DocControl from '../../../../components/DocControl.astro';
+
+## Visão geral
+
+A tela **Termos de Aceite** cadastra os termos que precisam ser aceitos (por exemplo, política de privacidade/LGPD e declaração de veracidade das informações). Cada termo tem um **Código Identificador**, diz para qual **tipo de pessoa** vale, se é **obrigatório**, em que **ordem** aparece e qual é a **Versão Vigente**. O texto do termo fica nas **versões**: para mudar o conteúdo, publica-se uma nova versão.
+
+<QuickCards
+  cards={[
+    { label: 'Finalidade', title: 'Cadastrar termos', text: 'Define os termos exibidos para aceite e a versão que está valendo.' },
+    { label: 'Uso', title: 'Termo + versões', text: 'O termo guarda as regras; cada versão guarda o conteúdo.' },
+    { label: 'Cuidado', title: 'Versão não se altera', text: 'Versão publicada não pode ser mudada; publique uma nova.' },
+  ]}
+/>
+
+## Quando usar esta tela
+
+- Cadastrar um novo termo de aceite.
+- Publicar uma nova versão de um termo já existente.
+- Ativar ou inativar um termo.
+- Consultar qual versão está vigente e o histórico de alterações.
+
+## Como acessar
+
+Administrador → Termos de Aceite
+
+## Estrutura da tela
+
+<DocTable
+  headers={['Área', 'O que mostra', 'Observação']}
+  rows={[
+    ['Pesquisa', 'Filtros para localizar termos.', 'Fica recolhida; clique para abrir.'],
+    ['Resultados', 'Lista com Código Identificador, Título, Tipo de Pessoa Aplicável, Obrigatório, Ordem de Exibição, Versão Vigente e Ativo.', 'Cada linha tem as ações de histórico, detalhes e edição.'],
+    ['Formulário', 'Aberto pelo botão "Novo" ou pela edição.', 'Botões "Salvar e Continuar", "Salvar" e "Fechar".'],
+  ]}
+/>
+
+## Campos principais
+
+### Filtros de pesquisa
+
+<DocTable
+  headers={['Campo', 'Para que serve']}
+  rows={[
+    ['Código Identificador', 'Filtra pelo código do termo.'],
+    ['Título', 'Filtra pelo título do termo.'],
+    ['Tipo de Pessoa Aplicável', 'Pessoa Física, Pessoa Jurídica ou Ambos.'],
+    ['Obrigatório', 'Sim ou Não.'],
+    ['Ativo', 'Sim ou Não.'],
+  ]}
+/>
+
+### Cadastro do termo
+
+<DocTable
+  headers={['Campo', 'Para que serve', 'Regra']}
+  rows={[
+    ['Código Identificador', 'Código que identifica o termo (ex.: no padrão "Assunto.Tema").', 'Obrigatório; até 100 caracteres; não pode repetir e não pode ser alterado depois.'],
+    ['Título', 'Nome do termo exibido na lista.', 'Obrigatório; até 300 caracteres.'],
+    ['Descrição', 'Explica a que o termo se refere.', 'Até 2000 caracteres.'],
+    ['Tipo de Exibição', 'Individual ou Agrupado.', '—'],
+    ['Grupo', 'Nome do grupo, quando o termo é agrupado.', 'Obrigatório para termo agrupado; até 100 caracteres.'],
+    ['Tipo de Pessoa Aplicável', 'Pessoa Física, Pessoa Jurídica ou Ambos.', '—'],
+    ['Ordem de Exibição', 'Posição em que o termo aparece.', '—'],
+    ['Obrigatório', 'Sim ou Não.', '—'],
+    ['Ativo', 'Sim ou Não.', '—'],
+  ]}
+/>
+
+### Versão do termo
+
+<DocTable
+  headers={['Campo', 'Para que serve', 'Regra']}
+  rows={[
+    ['Número da Versão', 'Identifica a versão.', 'Obrigatório; formato 1, 1.0 ou 1.0.0; deve ser maior que o da última versão publicada.'],
+    ['Título da Versão', 'Título desta versão.', 'Até 300 caracteres.'],
+    ['Resumo das Alterações', 'O que mudou nesta versão.', 'Até 4000 caracteres.'],
+    ['Conteúdo (HTML) / Arquivo', 'O texto do termo ou o arquivo dele.', 'É obrigatório preencher o conteúdo ou anexar o arquivo; arquivo de até 10 MB.'],
+    ['Início da Vigência', 'A partir de quando a versão vale.', '—'],
+  ]}
+/>
+
+## Fluxos principais
+
+1. **Cadastrar o termo** — clique em **"Novo"**, preencha os dados e salve.
+2. **Publicar a versão** — use **"Publicar nova versão"**, informe o número da versão e o conteúdo (ou o arquivo).
+3. **Acompanhar** — a coluna **"Versão Vigente"** mostra a versão que está valendo.
+4. **Inativar** — quando o termo não deve mais ser exibido, use **"Inativar"**.
+
+## Ações principais
+
+<DocTable
+  headers={['Ação', 'Quando usar', 'Cuidado']}
+  rows={[
+    ['Novo', 'Para cadastrar um termo.', 'O Código Identificador não pode ser alterado depois.'],
+    ['Publicar nova versão', 'Para mudar o conteúdo de um termo.', 'O número precisa ser maior que o da última versão.'],
+    ['Ativar / Inativar', 'Para ligar ou desligar a exibição do termo.', '—'],
+    ['Histórico', 'Para ver o log de alterações do termo.', '—'],
+  ]}
+/>
+
+## Permissões principais
+
+<DocTable
+  headers={['Permissão', 'Onde impacta', 'Descrição']}
+  rows={[
+    ['Termos de Aceite', 'Acesso à tela', 'Sem permissão, o sistema avisa que você não pode acessar os termos de aceite.'],
+  ]}
+/>
+
+## Comportamentos importantes
+
+<Callout type="atencao" title="Versão publicada não muda">
+Versões publicadas não podem ser alteradas. Para mudar o conteúdo, publique uma nova versão.
+</Callout>
+
+- Termo que já tem versão publicada **não pode ser excluído**; inative-o.
+
+## O que a tela não faz
+
+- Não registra o aceite de cada pessoa: aqui ficam o termo e suas versões.
+
+## Problemas comuns
+
+<DocTable
+  headers={['Problema', 'Possível causa', 'O que verificar']}
+  rows={[
+    ['"Já existe um termo de aceite com este código."', 'Código Identificador repetido', 'Use outro código ou edite o termo existente.'],
+    ['"O número da versão deve ser superior ao da última versão publicada."', 'Número igual ou menor que o da versão atual', 'Confira a coluna "Versão Vigente" e informe um número maior.'],
+    ['"Não é possível excluir um termo que já possui versões publicadas. Inative-o."', 'O termo já teve versão publicada', 'Use "Inativar".'],
+    ['"O arquivo do termo deve ter no máximo 10 MB."', 'Arquivo grande demais', 'Reduza o arquivo ou use o conteúdo em texto.'],
+  ]}
+/>
+
+## FAQ
+
+<FaqAccordion
+  items={[
+    { question: 'Como altero o texto de um termo?', answer: 'Publicando uma nova versão. Versões já publicadas não podem ser alteradas.' },
+    { question: 'Posso mudar o Código Identificador?', answer: 'Não. Depois de salvo, o código do termo não pode ser alterado.' },
+    { question: 'Como tiro um termo de circulação?', answer: 'Inative o termo. Se ele já teve versão publicada, não pode ser excluído.' },
+  ]}
+/>
+
+## Controle do documento
+
+<DocControl
+  signers={[
+    { role: 'Elaborado por', name: 'Renan Camargo', date: '14/12/2026' },
+    { role: 'Revisado por', name: 'A definir', date: 'A definir' },
+    { role: 'Aprovado por', name: 'A definir', date: 'A definir' },
+  ]}
+  versions={[
+    { version: '1.0', date: '14/12/2026', author: 'Renan Camargo', description: 'Emissão inicial da documentação da tela de Termos de Aceite.' },
+  ]}
+/>

@@ -1,0 +1,159 @@
+---
+section: modulos
+routeSlug: fiscal/apuracao-cbs
+lang: en
+pageType: routine
+module: fiscal
+moduleLabel: Tax
+title: CBS Assessment
+description: "Query of the CBS assessment at the Federal Revenue Service (debits, credits, payments and collections), with the history of queries and the spreadsheet download."
+routineType: Query
+permission: Yes
+impact: Tax follow-up of the CBS assessment
+keywords: [cbs assessment, cbs, federal revenue service, debits, credits, payments, collections, darf, check now, download spreadsheet, daily routine]
+tags: [modulo-fiscal, consulta]
+order: 6
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import QuickCards from '../../../../../components/QuickCards.astro';
+import DocTable from '../../../../../components/DocTable.astro';
+import FaqAccordion from '../../../../../components/FaqAccordion.astro';
+import DocControl from '../../../../../components/DocControl.astro';
+
+## Overview
+
+The **CBS Assessment** screen fetches the CBS assessment from the **Federal Revenue Service** and stores the result in the system. Each query has a **type** — Debits, Credits, Payments or Collections as acquirer — and the list shows when it was requested, by whom, the status, the periods, the number of documents and the total. The query runs on its own through a **daily routine** and can also be requested on the screen with **"Check now"**.
+
+<QuickCards
+  cards={[
+    { label: 'Purpose', title: 'Follow the CBS', text: 'Brings debits, credits, payments and collections from the Revenue Service.' },
+    { label: 'Use', title: 'List of queries', text: 'Each row is a query, with documents and total.' },
+    { label: 'Caution', title: 'The Revenue Service may take a while', text: 'The result may take from a few minutes up to 4 hours.' },
+  ]}
+/>
+
+## When to use this screen
+
+- See the result of the latest CBS assessment query.
+- Request a new query from the Revenue Service.
+- Download the spreadsheet of a period or of a query.
+
+## How to access
+
+Tax → CBS Assessment
+
+## Screen structure
+
+<DocTable
+  headers={['Area', 'What it shows', 'Note']}
+  rows={[
+    ['Search', 'Period of the queries (From / To).', 'Collapsed by default; click to open.'],
+    ['Progress banner', 'The last run and the result of each type.', 'While a query is in progress, the list refreshes by itself.'],
+    ['Results', 'Requested at, Type, Status, Periods, Completed at, Origin, Requested by, Note, Documents and Total.', 'Each row has the spreadsheet and details actions.'],
+  ]}
+/>
+
+## Main fields
+
+### Search filters
+
+<DocTable
+  headers={['Field', 'What it is for']}
+  rows={[
+    ['From / To', 'Period in which the queries were requested.'],
+  ]}
+/>
+
+### List columns
+
+<DocTable
+  headers={['Column', 'What it means']}
+  rows={[
+    ['Type', 'Debits, Credits, Payments or Collections as acquirer.'],
+    ['Status', 'Waiting for the Revenue Service, Completed or Failed.'],
+    ['Periods', 'Months covered by the query (MM/YYYY).'],
+    ['Origin', 'Daily routine or Screen.'],
+    ['Note', 'Message of the query, when there is one.'],
+    ['Documents', 'Number of documents brought.'],
+    ['Total', 'Total amount of the query.'],
+  ]}
+/>
+
+## Main flows
+
+1. **Check** — see on the progress banner the last run and the status of each type.
+2. **Check now** — click **"Check now"** to request a new query. The result shows up in the list in a few minutes.
+3. **See the documents** — open the query details to see the documents (and the DARF items, for payments).
+4. **Download the spreadsheet** — use **"Download spreadsheet"** entering the period, or the spreadsheet action on the query row.
+
+## Main actions
+
+<DocTable
+  headers={['Action', 'When to use', 'Caution']}
+  rows={[
+    ['Search', 'To list the queries of the period.', '—'],
+    ['Check now', 'To request a new query from the Revenue Service.', 'There is a daily limit of queries; if one is already in progress, wait for it to finish.'],
+    ['Download spreadsheet', 'To export the completed queries of a period.', 'You must enter the period; there is a limit of days and of documents per spreadsheet.'],
+    ['Spreadsheet (on the row)', 'To download the spreadsheet of one query.', 'Only available for a completed query.'],
+    ['Details (on the row)', 'To see the documents of the query.', '—'],
+  ]}
+/>
+
+## Main permissions
+
+<DocTable
+  headers={['Permission', 'Where it applies', 'Description']}
+  rows={[
+    ['CBS Assessment', 'Access to the screen', 'Allows opening the screen and querying the assessment.'],
+  ]}
+/>
+
+## Important behaviors
+
+<Callout type="info" title="The query depends on the Revenue Service">
+After **"Check now"**, the result shows up in a few minutes, but the Revenue Service may take up to 4 hours. Meanwhile the status stays **"Waiting for the Revenue Service"**; click "Check now" later to fetch the file.
+</Callout>
+
+- Querying the Revenue Service is turned on in **Feature Control**, by the key `Fiscal.ApuracaoCbs.ConsultarReceita`.
+- The Revenue Service may ask for a **pause** (request limit); no query is made during that time.
+
+## What the screen does not do
+
+- It does not change assessed amounts: the data comes from the Federal Revenue Service.
+
+## Common problems
+
+<DocTable
+  headers={['Problem', 'Possible cause', 'What to check']}
+  rows={[
+    ['"A query is already in progress."', 'Another query has not finished yet', 'Wait for it to finish; its status is shown at the top of the list.'],
+    ['Daily limit of queries reached', 'Debits and credits have a daily limit', 'Try again the next day; the daily routine opens a new one.'],
+    ['"Querying the Revenue Service is disabled or incomplete in Feature Control"', 'Key turned off or incomplete configuration', 'Check the key Fiscal.ApuracaoCbs.ConsultarReceita with the administrator.'],
+    ['"No completed check in the period."', 'There is no completed query in the given dates', 'Widen the spreadsheet period.'],
+    ['Status "Failed"', 'The query was not completed', 'See the Note column and request a new query.'],
+  ]}
+/>
+
+## FAQ
+
+<FaqAccordion
+  items={[
+    { question: 'Do I need to click "Check now" every day?', answer: 'No. A daily routine runs the query on its own; the button is for requesting a query outside the routine.' },
+    { question: 'How long does the result take?', answer: 'Usually a few minutes; the Revenue Service may take up to 4 hours.' },
+    { question: 'What is the difference between the origins?', answer: '"Daily routine" is the automatic query; "Screen" is the one someone requested with the button.' },
+  ]}
+/>
+
+## Document control
+
+<DocControl
+  signers={[
+    { role: 'Prepared by', name: 'Renan Camargo', date: '14/12/2026' },
+    { role: 'Reviewed by', name: 'To be defined', date: 'To be defined' },
+    { role: 'Approved by', name: 'To be defined', date: 'To be defined' },
+  ]}
+  versions={[
+    { version: '1.0', date: '14/12/2026', author: 'Renan Camargo', description: 'Initial release of the CBS Assessment screen documentation.' },
+  ]}
+/>

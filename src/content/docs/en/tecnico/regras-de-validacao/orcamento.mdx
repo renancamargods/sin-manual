@@ -13,6 +13,7 @@ order: 7
 ---
 
 import Callout from '../../../../../components/Callout.astro';
+import RegrasDoCodigo from '../../../../../components/RegrasDoCodigo.astro';
 import DocTable from '../../../../../components/DocTable.astro';
 
 ## Overview
@@ -41,3 +42,9 @@ Rules the **Quote** requires to save, derived from the system validator.
     ['Center x Bonus', 'An incompatible center cannot be used when the quote has only Bonus-type items.'],
   ]}
 />
+
+## Rules read from the code
+
+Table generated from the system validators, with the field label and the error message shown on screen. It is refreshed whenever the rules are read again from the code; if any row above differs from this table, this table prevails.
+
+<RegrasDoCodigo telas={["orcamento","item-orcamento"]} lang="en" />

@@ -1,0 +1,62 @@
+---
+// Regras de validação lidas DIRETO do código do sistema (FluentValidation), com o rótulo
+// e a mensagem de erro reais (resx). Os dados vêm de src/lib/simuladores/_regras.json,
+// gerado por _mine-validators.cjs — rodou o minerador, esta tabela muda sozinha.
+// É a mesma fonte do painel "Regras do sistema" do Simulador.
+import regrasData from '../lib/simuladores/_regras.json';
+import meta from '../lib/simuladores/_regras.meta.json';
+
+interface Props {
+  telas: string[]; // chaves do _regras.json (ex.: ['cliente', 'socio'])
+  lang?: 'pt' | 'en';
+}
+const { telas, lang = 'pt' } = Astro.props;
+const en = lang === 'en';
+const dados = regrasData as Record<string, any[]>;
+
+function regra(r: any): string {
+  const p: string[] = [];
+  if (r.obrigatorio) p.push(en ? 'Required' : 'Obrigatório');
+  if (r.maxLength != null) p.push(en ? `up to ${r.maxLength} characters` : `até ${r.maxLength} caracteres`);
+  if (Array.isArray(r.faixa)) p.push(en ? `between ${r.faixa[0]} and ${r.faixa[1]}` : `entre ${r.faixa[0]} e ${r.faixa[1]}`);
+  else {
+    if (r.min != null) p.push((r.minInclusivo ? '≥ ' : '> ') + r.min);
+    if (r.max != null) p.push((r.maxExclusivo ? '< ' : '≤ ') + r.max);
+  }
+  return p.length ? p.join('; ') : en ? 'Conditional rule (see the message)' : 'Regra condicional (ver a mensagem)';
+}
+const blocos = telas.map((t) => ({ t, linhas: dados[t] ?? [] })).filter((b) => b.linhas.length);
+const t = en
+  ? { campo: 'Field', regra: 'Rule', msg: 'System message', fonte: 'Source', nota: `Read from the system code (${meta.ref}, commit ${meta.commit}, ${meta.data}).` }
+  : { campo: 'Campo', regra: 'Regra', msg: 'Mensagem do sistema', fonte: 'Fonte', nota: `Lido do código do sistema (${meta.ref}, commit ${meta.commit}, ${meta.data}).` };
+---
+
+<p class="text-sm text-brand-muted">{t.nota}</p>
+
+{blocos.map((b) => (
+  <div class="not-prose my-5 overflow-x-auto rounded-xl2 border border-brand-line shadow-card">
+    <table class="w-full min-w-[560px] border-collapse text-left text-sm">
+      <caption class="border-b border-brand-line bg-brand-surface px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-brand-muted">
+        {t.fonte}: {b.linhas[0].origem}
+      </caption>
+      <thead>
+        <tr class="border-b border-brand-line bg-brand-surface">
+          <th scope="col" class="px-4 py-2 font-semibold text-brand-fg">{t.campo}</th>
+          <th scope="col" class="px-4 py-2 font-semibold text-brand-fg">{t.regra}</th>
+          <th scope="col" class="px-4 py-2 font-semibold text-brand-fg">{t.msg}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {b.linhas.map((r) => (
+          <tr class="border-b border-brand-line/60 align-top last:border-0">
+            <td class="px-4 py-2 font-medium text-brand-fg">{r.campo?.[lang] ?? r.campo?.pt ?? r.prop}</td>
+            <td class="px-4 py-2 text-brand-fg-2">{regra(r)}</td>
+            <td class="px-4 py-2 text-brand-fg-2">
+              {(r.msgs ?? []).length ? (r.msgs as any[]).map((m) => <div>{m[lang] ?? m.pt}</div>) : '—'}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+))}

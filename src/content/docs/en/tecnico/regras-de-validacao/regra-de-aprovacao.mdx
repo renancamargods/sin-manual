@@ -13,6 +13,7 @@ order: 16
 ---
 
 import Callout from '../../../../../components/Callout.astro';
+import RegrasDoCodigo from '../../../../../components/RegrasDoCodigo.astro';
 import DocTable from '../../../../../components/DocTable.astro';
 
 ## Overview
@@ -45,3 +46,9 @@ Rules the **Approval Rule** and its **Steps** require to save, derived from the 
 <Callout type="info" title="Where this is used">
 The rule and steps configured here define the approval path in flows such as [Customer Registration - Without Ignition](/en/tecnico/fluxos/cadastro-clientes-sem-ignition) and [Order Approval - Without Ignition](/en/tecnico/fluxos/aprovacao-de-pedidos-sem-ignition).
 </Callout>
+
+## Rules read from the code
+
+Table generated from the system validators, with the field label and the error message shown on screen. It is refreshed whenever the rules are read again from the code; if any row above differs from this table, this table prevails.
+
+<RegrasDoCodigo telas={["regra-de-aprovacao"]} lang="en" />

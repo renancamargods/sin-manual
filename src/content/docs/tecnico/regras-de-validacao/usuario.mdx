@@ -12,6 +12,7 @@ order: 15
 ---
 
 import Callout from '../../../../components/Callout.astro';
+import RegrasDoCodigo from '../../../../components/RegrasDoCodigo.astro';
 import DocTable from '../../../../components/DocTable.astro';
 
 ## Visão geral
@@ -60,3 +61,9 @@ Regras que o cadastro de **Usuário** exige para salvar, derivadas do validador 
     ['Matrícula', '100 caracteres.'],
   ]}
 />
+
+## Regras lidas do código
+
+Tabela gerada a partir dos validadores do sistema, com o rótulo e a mensagem de erro que aparecem na tela. É atualizada sempre que as regras são lidas de novo do código; se alguma linha acima divergir desta tabela, vale esta.
+
+<RegrasDoCodigo telas={["usuario-cadastro","telefone-de-usuario"]} lang="pt" />

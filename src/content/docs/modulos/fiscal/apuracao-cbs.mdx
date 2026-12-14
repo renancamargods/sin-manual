@@ -1,0 +1,158 @@
+---
+section: modulos
+routeSlug: fiscal/apuracao-cbs
+pageType: routine
+module: fiscal
+moduleLabel: Fiscal
+title: Apuração CBS
+description: "Consulta da apuração da CBS na Receita Federal (débitos, créditos, pagamentos e recolhimentos), com o histórico das consultas e o download da planilha."
+routineType: Consulta
+permission: Sim
+impact: Acompanhamento fiscal da apuração da CBS
+keywords: [apuração cbs, cbs, receita federal, débitos, créditos, pagamentos, recolhimentos, darf, consultar agora, baixar planilha, rotina diária]
+tags: [modulo-fiscal, consulta]
+order: 6
+---
+
+import Callout from '../../../../components/Callout.astro';
+import QuickCards from '../../../../components/QuickCards.astro';
+import DocTable from '../../../../components/DocTable.astro';
+import FaqAccordion from '../../../../components/FaqAccordion.astro';
+import DocControl from '../../../../components/DocControl.astro';
+
+## Visão geral
+
+A tela **Apuração CBS** busca na **Receita Federal** a apuração da CBS e guarda o resultado no sistema. Cada consulta é de um **tipo** — Débitos, Créditos, Pagamentos ou Recolhimentos — e a lista mostra quando foi pedida, por quem, a situação, os períodos, a quantidade de documentos e o total. A consulta roda sozinha por uma **rotina diária** e também pode ser pedida pela tela, em **"Consultar agora"**.
+
+<QuickCards
+  cards={[
+    { label: 'Finalidade', title: 'Acompanhar a CBS', text: 'Traz da Receita os débitos, créditos, pagamentos e recolhimentos.' },
+    { label: 'Uso', title: 'Lista de consultas', text: 'Cada linha é uma consulta, com documentos e total.' },
+    { label: 'Cuidado', title: 'A Receita pode demorar', text: 'O resultado pode levar de alguns minutos a até 4 horas.' },
+  ]}
+/>
+
+## Quando usar esta tela
+
+- Ver o resultado da última consulta da apuração da CBS.
+- Pedir uma consulta nova à Receita.
+- Baixar a planilha de um período ou de uma consulta.
+
+## Como acessar
+
+Fiscal → Apuração CBS
+
+## Estrutura da tela
+
+<DocTable
+  headers={['Área', 'O que mostra', 'Observação']}
+  rows={[
+    ['Pesquisa', 'Período das consultas (De / Até).', 'Fica recolhida; clique para abrir.'],
+    ['Faixa de andamento', 'A última execução e o resultado de cada tipo.', 'Enquanto há consulta em andamento, a lista se atualiza sozinha.'],
+    ['Resultados', 'Solicitada em, Tipo, Situação, Períodos, Concluída em, Origem, Solicitada por, Observação, Documentos e Total.', 'Cada linha tem as ações de planilha e detalhes.'],
+  ]}
+/>
+
+## Campos principais
+
+### Filtros de pesquisa
+
+<DocTable
+  headers={['Campo', 'Para que serve']}
+  rows={[
+    ['De / Até', 'Período em que as consultas foram solicitadas.'],
+  ]}
+/>
+
+### Colunas da lista
+
+<DocTable
+  headers={['Coluna', 'O que significa']}
+  rows={[
+    ['Tipo', 'Débitos, Créditos, Pagamentos ou Recolhimentos.'],
+    ['Situação', 'Aguardando a Receita, Concluída ou Falhou.'],
+    ['Períodos', 'Meses abrangidos pela consulta (MM/AAAA).'],
+    ['Origem', 'Rotina diária ou Tela.'],
+    ['Observação', 'Mensagem da consulta, quando houver.'],
+    ['Documentos', 'Quantidade de documentos trazidos.'],
+    ['Total', 'Valor total da consulta.'],
+  ]}
+/>
+
+## Fluxos principais
+
+1. **Conferir** — veja na faixa de andamento a última execução e a situação de cada tipo.
+2. **Consultar agora** — clique em **"Consultar agora"** para pedir uma consulta nova. O resultado aparece na lista em alguns minutos.
+3. **Ver os documentos** — abra os detalhes da consulta para ver os documentos (e os itens de DARF, nos pagamentos).
+4. **Baixar a planilha** — use **"Baixar planilha"** informando o período, ou a ação de planilha na linha da consulta.
+
+## Ações principais
+
+<DocTable
+  headers={['Ação', 'Quando usar', 'Cuidado']}
+  rows={[
+    ['Pesquisar', 'Para listar as consultas do período.', '—'],
+    ['Consultar agora', 'Para pedir uma consulta nova à Receita.', 'Há limite de consultas por dia; se já houver uma em andamento, aguarde terminar.'],
+    ['Baixar planilha', 'Para exportar as consultas concluídas de um período.', 'É preciso informar o período; há limite de dias e de documentos por planilha.'],
+    ['Planilha (na linha)', 'Para baixar a planilha de uma consulta.', 'Só existe para consulta concluída.'],
+    ['Detalhes (na linha)', 'Para ver os documentos da consulta.', '—'],
+  ]}
+/>
+
+## Permissões principais
+
+<DocTable
+  headers={['Permissão', 'Onde impacta', 'Descrição']}
+  rows={[
+    ['Apuração CBS', 'Acesso à tela', 'Permite abrir a tela e consultar a apuração.'],
+  ]}
+/>
+
+## Comportamentos importantes
+
+<Callout type="info" title="A consulta depende da Receita">
+Depois de **"Consultar agora"**, o resultado aparece em alguns minutos, mas a Receita pode levar até 4 horas. Enquanto isso a situação fica **"Aguardando a Receita"**; clique em "Consultar agora" mais tarde para buscar o arquivo.
+</Callout>
+
+- A consulta à Receita é ligada no **Controle de Funcionalidade**, pela chave `Fiscal.ApuracaoCbs.ConsultarReceita`.
+- A Receita pode pedir uma **pausa** (limite de requisições); nesse período nenhuma consulta é feita.
+
+## O que a tela não faz
+
+- Não altera valores apurados: os dados vêm da Receita Federal.
+
+## Problemas comuns
+
+<DocTable
+  headers={['Problema', 'Possível causa', 'O que verificar']}
+  rows={[
+    ['"Já existe uma consulta em andamento."', 'Outra consulta ainda não terminou', 'Aguarde terminar; a situação aparece no alto da lista.'],
+    ['Limite de consultas por dia atingido', 'Débitos e créditos têm limite diário', 'Tente no dia seguinte; a rotina diária abre outra.'],
+    ['"A consulta à Receita está desligada ou incompleta no Controle de Funcionalidade"', 'Chave desligada ou configuração incompleta', 'Confira a chave Fiscal.ApuracaoCbs.ConsultarReceita com o administrador.'],
+    ['"Nenhuma consulta concluída no período."', 'Não há consulta concluída nas datas informadas', 'Amplie o período da planilha.'],
+    ['Situação "Falhou"', 'A consulta não foi concluída', 'Veja a coluna Observação e peça uma nova consulta.'],
+  ]}
+/>
+
+## FAQ
+
+<FaqAccordion
+  items={[
+    { question: 'Preciso clicar em "Consultar agora" todo dia?', answer: 'Não. Uma rotina diária faz a consulta sozinha; o botão serve para pedir uma consulta fora da rotina.' },
+    { question: 'Quanto tempo leva o resultado?', answer: 'Normalmente alguns minutos; a Receita pode levar até 4 horas.' },
+    { question: 'Qual a diferença entre as origens?', answer: '"Rotina diária" é a consulta automática; "Tela" é a que alguém pediu pelo botão.' },
+  ]}
+/>
+
+## Controle do documento
+
+<DocControl
+  signers={[
+    { role: 'Elaborado por', name: 'Renan Camargo', date: '14/12/2026' },
+    { role: 'Revisado por', name: 'A definir', date: 'A definir' },
+    { role: 'Aprovado por', name: 'A definir', date: 'A definir' },
+  ]}
+  versions={[
+    { version: '1.0', date: '14/12/2026', author: 'Renan Camargo', description: 'Emissão inicial da documentação da tela de Apuração CBS.' },
+  ]}
+/>

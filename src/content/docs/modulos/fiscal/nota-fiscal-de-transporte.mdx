@@ -1,0 +1,188 @@
+---
+section: modulos
+routeSlug: fiscal/nota-fiscal-de-transporte
+pageType: routine
+module: fiscal
+moduleLabel: Fiscal
+title: Nota Fiscal de Transporte
+description: "Solicitação da nota fiscal de transporte a partir da planilha do ticket (itens devolvidos do Portal KA), com envio ao SAP e acompanhamento das etapas até a NF ser autorizada."
+routineType: Processo
+permission: Sim
+impact: Emite nota fiscal no SAP (ordem ZFAT, fatura e NF de transporte)
+keywords: [nota fiscal de transporte, nf de transporte, zfat, itens devolvidos, portal ka, ticket, service desk, transportadora, enviar ao sap, reenviar, refaturar, parada precisa de ação]
+tags: [modulo-fiscal, processo]
+order: 5
+---
+
+import Callout from '../../../../components/Callout.astro';
+import QuickCards from '../../../../components/QuickCards.astro';
+import DocTable from '../../../../components/DocTable.astro';
+import FaqAccordion from '../../../../components/FaqAccordion.astro';
+import DocControl from '../../../../components/DocControl.astro';
+
+## Visão geral
+
+A tela **Nota Fiscal de Transporte** cria a solicitação da nota de transporte de itens devolvidos. A solicitação nasce da **planilha que veio no ticket** do Service Desk (a exportação "Itens Devolvidos" do Portal KA, uma planilha por cliente). Depois de salva, ela é **enviada ao SAP**, que cria a **Ordem ZFAT**, a **Fatura** e a **NF de transporte**. A tela mostra em que etapa o processo está e avisa quando ele para e precisa de ação.
+
+<QuickCards
+  cards={[
+    { label: 'Finalidade', title: 'Emitir a NF de transporte', text: 'Monta a solicitação e acompanha o SAP até a nota ser autorizada.' },
+    { label: 'Uso', title: 'Planilha do ticket', text: 'Os itens entram pela planilha "Itens Devolvidos" do Portal KA.' },
+    { label: 'Cuidado', title: 'Emite nota fiscal', text: 'O envio ao SAP emite nota; depois de enviada, a solicitação não é mais alterada.' },
+  ]}
+/>
+
+## Quando usar esta tela
+
+- Criar a solicitação da NF de transporte de um ticket de devolução.
+- Enviar a solicitação ao SAP e acompanhar as etapas.
+- Tratar uma solicitação que parou no SAP.
+
+## Como acessar
+
+Fiscal → Nota Fiscal de Transporte
+
+## Antes de começar
+
+- Tenha o número do **ticket do Service Desk** e a planilha **.xlsx** exportada da tela "Itens Devolvidos" do Portal KA, **sem alterar as colunas**.
+- A planilha deve ser de **um cliente só**; a coluna Clínica precisa vir como "NOME - CÓDIGO".
+- A **transportadora** que vai coletar precisa estar ativa e ter código no SAP.
+
+## Estrutura da tela
+
+<DocTable
+  headers={['Área', 'O que mostra', 'Observação']}
+  rows={[
+    ['Pesquisa', 'Filtros da lista.', 'Fica recolhida; clique para abrir.'],
+    ['Resultados', 'Número, Situação, Etapa SAP, Ticket do Service Desk, Cliente, Peças, NF de transporte, Criada em e Criada por.', 'Cada linha tem as ações de histórico e detalhes.'],
+    ['Aba "Dados da solicitação"', 'Informações, Planilha do ticket e Itens da nota.', 'O Número é gerado ao salvar (ex.: NT13).'],
+    ['Aba "NFs de origem"', 'Lista completa das NFs de origem dos itens.', 'A NF de transporte cita só a primeira no texto; a lista completa fica aqui.'],
+    ['Aba "Retorno SAP"', 'As três etapas no SAP: Ordem ZFAT, Fatura e NF autorizada.', 'Atualiza sozinha a cada 10 segundos.'],
+    ['Aba "Log"', 'O que aconteceu com a solicitação.', '—'],
+  ]}
+/>
+
+## Campos principais
+
+### Filtros de pesquisa
+
+<DocTable
+  headers={['Campo', 'Para que serve']}
+  rows={[
+    ['Número', 'Número da solicitação (ex.: NT13).'],
+    ['Ticket do Service Desk', 'Número do ticket (ex.: SR-153668).'],
+    ['Cliente', 'Código ou nome do cliente.'],
+    ['Situação', 'Pronta para enviar, Enviando ao SAP, NF autorizada ou Parada: precisa de ação.'],
+    ['Criada a partir de / Criada até', 'Período de criação da solicitação.'],
+  ]}
+/>
+
+### Dados da solicitação
+
+<DocTable
+  headers={['Campo', 'Para que serve', 'Regra']}
+  rows={[
+    ['Ticket do Service Desk', 'Ticket que originou a solicitação.', 'Obrigatório.'],
+    ['Planilha', 'Arquivo .xlsx "Itens Devolvidos" do Portal KA.', 'Até 10 MB; um cliente por planilha; sem alterar as colunas.'],
+    ['Cliente', 'Cliente da nota.', 'Vem da planilha.'],
+    ['Transportadora', 'Quem vai coletar.', 'Obrigatória; precisa estar ativa e ter código no SAP.'],
+    ['Itens da nota', 'Código, Descrição, Família, Lote, Qtd, Seriais e NF de origem.', 'Precisa ter ao menos um item; quantidade maior que zero.'],
+  ]}
+/>
+
+<Callout type="info" title="Situações">
+**Pronta para enviar** — salva, ainda não enviada. **Enviando ao SAP** — em processamento. **NF autorizada** — concluída. **Parada: precisa de ação** — o SAP recusou uma etapa.
+</Callout>
+
+## Fluxos principais
+
+1. **Criar** — clique em **"Novo"**, informe o ticket, escolha a planilha do ticket e a transportadora. Os itens entram sozinhos na lista; dá para incluir item à mão em **"Adicionar item"**.
+2. **Conferir os avisos** — o sistema avisa sobre itens de **equipamento**, **quantidade maior que a NF de origem** e **NF de origem não achada no SAP**.
+3. **Salvar** — a solicitação recebe o número e fica "Pronta para enviar".
+4. **Enviar ao SAP** — clique em **"Enviar ao SAP"** e confirme. O processo segue sozinho; pode fechar a janela.
+5. **Acompanhar** — na aba **"Retorno SAP"** ou na coluna **"Etapa SAP"** da lista.
+6. **Responder o ticket** — com a NF autorizada, responda o ticket com a nota.
+
+## Ações principais
+
+<DocTable
+  headers={['Ação', 'Quando usar', 'Cuidado']}
+  rows={[
+    ['Novo', 'Para criar uma solicitação.', '—'],
+    ['Adicionar item', 'Para incluir um item que não veio na planilha.', 'Sem a NF de origem, o item vai sem referência na ordem.'],
+    ['Trocar planilha', 'Para substituir a planilha lida.', 'Os itens incluídos à mão são mantidos.'],
+    ['Enviar ao SAP', 'Para emitir a nota.', 'Emite nota fiscal; depois de enviada, a solicitação não pode ser alterada nem excluída.'],
+    ['Reenviar', 'Quando a solicitação parou no SAP e o motivo já foi corrigido.', 'O que já foi criado não é criado de novo.'],
+    ['Refaturar', 'Quando o fiscal já cancelou a NF e estornou a fatura no SAP.', 'A mesma ordem recebe fatura e NF novas.'],
+  ]}
+/>
+
+## Permissões principais
+
+<DocTable
+  headers={['Permissão', 'Onde impacta', 'Descrição']}
+  rows={[
+    ['Incluir', 'Botão "Novo"', 'Sem ela, o sistema avisa que o seu grupo não tem permissão para incluir.'],
+    ['Alterar', 'Edição da solicitação', 'Sem ela, o sistema avisa que o seu grupo não tem permissão para alterar.'],
+  ]}
+/>
+
+## Comportamentos importantes
+
+<DocTable
+  headers={['Comportamento', 'Como funciona', 'O que observar']}
+  rows={[
+    ['Avisos não bloqueiam', 'Quantidade maior que a NF de origem e NF não achada no SAP são avisos.', 'Se estiver certo, siga; se não, ajuste ou tire o item.'],
+    ['Itens de equipamento', 'A nota costuma ser só de implante e componente; o sistema marca os equipamentos em amarelo.', 'Você decide: "Tirar esses itens" ou "Manter na nota".'],
+    ['Envio em segundo plano', 'Depois de enviar, o processo continua sozinho.', 'A lista mostra o andamento.'],
+    ['Envio desligado', 'O envio ao SAP pode estar desligado no Controle de Funcionalidade.', 'A nota fica salva; fale com o administrador do sistema.'],
+  ]}
+/>
+
+## Relação com outros processos
+
+- **Transportadora** — a transportadora escolhida precisa estar ativa e com código no SAP.
+- **SAP** — a nota é emitida lá; o cancelamento da NF, por enquanto, é feito à mão no SAP.
+
+## O que a tela não faz
+
+- Não cancela a NF de transporte: o cancelamento é feito no SAP.
+- Não aceita planilha com mais de um cliente.
+
+## Problemas comuns
+
+<DocTable
+  headers={['Problema', 'Possível causa', 'O que verificar']}
+  rows={[
+    ['"Não foi possível ler a planilha."', 'Arquivo fora do padrão', 'Suba o .xlsx exportado de "Itens Devolvidos" do Portal KA, sem alterar as colunas.'],
+    ['A planilha tem vários clientes', 'Exportação com mais de um cliente', 'Gere no Portal KA uma planilha por cliente e suba uma de cada vez.'],
+    ['"A transportadora escolhida não está ativa ou não tem código no SAP."', 'Cadastro da transportadora', 'Escolha outra ou corrija o cadastro da transportadora.'],
+    ['Situação "Parada: precisa de ação"', 'O SAP recusou uma etapa', 'Veja o motivo na etapa em vermelho da aba "Retorno SAP", corrija no SAP e clique em "Reenviar".'],
+    ['Não consigo alterar a solicitação', 'Ela já foi enviada ao SAP', 'Depois de enviada, não pode mais ser alterada nem excluída.'],
+    ['"Nenhum item tem NF de origem."', 'A ordem precisa de ao menos uma NF de origem como referência', 'Inclua a NF de origem em pelo menos um item.'],
+  ]}
+/>
+
+## FAQ
+
+<FaqAccordion
+  items={[
+    { question: 'De onde vêm os itens da nota?', answer: 'Da planilha "Itens Devolvidos" do Portal KA que veio no ticket. Também dá para incluir item à mão.' },
+    { question: 'Posso fechar a janela depois de enviar ao SAP?', answer: 'Sim. O processo continua sozinho e a lista mostra o andamento.' },
+    { question: 'O que faço quando a solicitação para no SAP?', answer: 'Veja o motivo na aba "Retorno SAP", corrija no SAP e clique em "Reenviar".' },
+    { question: 'Quando uso "Refaturar"?', answer: 'Quando o fiscal já cancelou a NF e estornou a fatura no SAP e é preciso gerar fatura e NF novas para a mesma ordem.' },
+  ]}
+/>
+
+## Controle do documento
+
+<DocControl
+  signers={[
+    { role: 'Elaborado por', name: 'Renan Camargo', date: '14/12/2026' },
+    { role: 'Revisado por', name: 'A definir', date: 'A definir' },
+    { role: 'Aprovado por', name: 'A definir', date: 'A definir' },
+  ]}
+  versions={[
+    { version: '1.0', date: '14/12/2026', author: 'Renan Camargo', description: 'Emissão inicial da documentação da tela de Nota Fiscal de Transporte.' },
+  ]}
+/>

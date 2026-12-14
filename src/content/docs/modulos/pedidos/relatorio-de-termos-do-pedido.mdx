@@ -1,0 +1,148 @@
+---
+section: modulos
+routeSlug: pedidos/relatorio-de-termos-do-pedido
+pageType: routine
+module: pedidos
+moduleLabel: Pedidos
+title: Relatório de Termos do Pedido
+description: "Relatório dos termos de pedido gerados: envios para assinatura e downloads do PDF, com status da assinatura, signatário e valores do pedido."
+routineType: Relatório
+permission: Sim
+impact: Acompanhamento dos termos de pedido e das assinaturas
+keywords: [relatório de termos do pedido, termo do pedido, assinatura, signatário, envio para assinatura, download do pdf, aguardando assinatura, assinado, exportar excel]
+tags: [modulo-pedidos, relatorio]
+order: 30
+---
+
+import Callout from '../../../../components/Callout.astro';
+import QuickCards from '../../../../components/QuickCards.astro';
+import DocTable from '../../../../components/DocTable.astro';
+import FaqAccordion from '../../../../components/FaqAccordion.astro';
+import DocControl from '../../../../components/DocControl.astro';
+
+## Visão geral
+
+O **Relatório de Termos do Pedido** lista cada vez que um termo de pedido foi **enviado para assinatura** ou teve o **PDF baixado**. Para cada registro mostra o pedido, o cliente, o status da assinatura, quem assinou, quem gerou e os valores do pedido (entrada, residual e parcelas).
+
+<QuickCards
+  cards={[
+    { label: 'Finalidade', title: 'Acompanhar os termos', text: 'Mostra os termos gerados e a situação de cada assinatura.' },
+    { label: 'Uso', title: 'Consulta por filtros', text: 'Filtra por data, tipo, status, pedido, empresa, cliente e quem gerou.' },
+    { label: 'Cuidado', title: 'Um pedido, várias linhas', text: 'Cada geração do termo é uma linha; o mesmo pedido pode aparecer mais de uma vez.' },
+  ]}
+/>
+
+## Quando usar esta tela
+
+- Saber se o termo de um pedido já foi assinado.
+- Localizar termos aguardando assinatura ou com erro no envio.
+- Exportar a lista para o Excel.
+
+## Como acessar
+
+Pedidos → Relatório de Termos do Pedido
+
+## Campos principais
+
+### Filtros de pesquisa
+
+<DocTable
+  headers={['Campo', 'Para que serve']}
+  rows={[
+    ['Data de Geração (De / Até)', 'Período em que o termo foi gerado. Obrigatório.'],
+    ['Data de Aprovação (De / Até)', 'Período de aprovação do pedido.'],
+    ['Tipo', 'Envio para assinatura ou Download do PDF.'],
+    ['Status da Assinatura', 'Situação da assinatura do termo.'],
+    ['Nº do Pedido', 'Número do pedido.'],
+    ['Empresa', 'Empresa do pedido.'],
+    ['Cliente', 'Cliente do pedido.'],
+    ['Gerado por', 'Usuário que gerou o termo.'],
+  ]}
+/>
+
+<Callout type="info" title="Tipo e Status da Assinatura">
+**Tipo** — *Envio para assinatura* (o termo foi enviado para o cliente assinar) ou *Download do PDF* (o PDF foi baixado).
+**Status da Assinatura** — *Pendente de envio*, *Aguardando assinatura*, *Assinado*, *Cancelado*, *Erro no envio* e *PDF gerado (download)*.
+</Callout>
+
+### Colunas do relatório
+
+<DocTable
+  headers={['Grupo', 'Colunas']}
+  rows={[
+    ['Pedido', 'Nº do Pedido, Data de Emissão do Pedido, Status do Pedido, Data de Aprovação, Condição de Pagamento, Empresa.'],
+    ['Cliente', 'Código do Cliente, Cliente, Documento (CPF/CNPJ), GD, GR.'],
+    ['Termo', 'Tipo, Status da Assinatura, Signatário, E-mail do Signatário, Gerado por, Data de Geração, Data da Assinatura, Mensagem de Erro.'],
+    ['Valores', 'Valor do Pedido, Valor da Entrada, Valor Residual, Quantidade de Parcelas, Valor da Parcela, Dias p/ Vencimento da 1ª Parcela.'],
+  ]}
+/>
+
+## Fluxos principais
+
+1. **Consultar** — informe os filtros e clique em **"Pesquisar"**.
+2. **Analisar** — veja o status da assinatura e, se houver falha, a coluna **"Mensagem de Erro"**.
+3. **Exportar** — clique em **"Exportar Excel"** para baixar a lista.
+
+## Ações principais
+
+<DocTable
+  headers={['Ação', 'Quando usar', 'Cuidado']}
+  rows={[
+    ['Pesquisar', 'Para listar os termos conforme os filtros.', 'O período da data de geração (De e Até) é obrigatório.'],
+    ['Exportar Excel', 'Para baixar o relatório em planilha.', '—'],
+    ['Limpar Filtros', 'Para zerar os filtros e refazer a busca.', '—'],
+  ]}
+/>
+
+## Permissões principais
+
+<DocTable
+  headers={['Permissão', 'Onde impacta', 'Descrição']}
+  rows={[
+    ['Relatório de Termos do Pedido', 'Acesso à tela', 'Permite abrir e consultar o relatório.'],
+  ]}
+/>
+
+## Comportamentos importantes
+
+- A tela abre com a **Data de Geração** já preenchida com um período recente; ajuste as datas para ver registros mais antigos.
+- A lista é larga: role para o lado para ver as colunas de assinatura e de valores.
+
+## O que a tela não faz
+
+- Não gera nem envia o termo: isso é feito no pedido. Aqui é só consulta.
+
+## Problemas comuns
+
+<DocTable
+  headers={['Problema', 'Possível causa', 'O que verificar']}
+  rows={[
+    ['"Informe o período da data de geração (De e Até)."', 'Data de Geração sem preencher', 'Preencha as duas datas.'],
+    ['"Nenhum termo encontrado para os filtros informados."', 'Data de Geração fora do período filtrado', 'Amplie a Data de Geração ou filtre pelo Nº do Pedido.'],
+    ['O mesmo pedido aparece mais de uma vez', 'O termo foi gerado mais de uma vez', 'Cada geração (envio ou download) é uma linha; confira Tipo e Data de Geração.'],
+    ['Status "Erro no envio"', 'Falha ao enviar o termo para assinatura', 'Veja a coluna "Mensagem de Erro".'],
+  ]}
+/>
+
+## FAQ
+
+<FaqAccordion
+  items={[
+    { question: 'Para que serve este relatório?', answer: 'Para acompanhar os termos de pedido gerados e saber se foram assinados.' },
+    { question: 'Qual a diferença entre "Envio para assinatura" e "Download do PDF"?', answer: 'No primeiro o termo foi enviado para o cliente assinar; no segundo o PDF do termo foi apenas baixado.' },
+    { question: 'Dá para exportar?', answer: 'Sim, pelo botão "Exportar Excel".' },
+  ]}
+/>
+
+## Controle do documento
+
+<DocControl
+  signers={[
+    { role: 'Elaborado por', name: 'Renan Camargo', date: '14/12/2026' },
+    { role: 'Revisado por', name: 'A definir', date: 'A definir' },
+    { role: 'Aprovado por', name: 'A definir', date: 'A definir' },
+  ]}
+  versions={[
+    { version: '1.0', date: '14/12/2026', author: 'Renan Camargo', description: 'Emissão inicial da documentação da tela de Relatório de Termos do Pedido.' },
+  ]}
+/>

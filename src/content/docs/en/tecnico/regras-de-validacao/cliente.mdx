@@ -13,6 +13,7 @@ order: 1
 ---
 
 import Callout from '../../../../../components/Callout.astro';
+import RegrasDoCodigo from '../../../../../components/RegrasDoCodigo.astro';
 import DocTable from '../../../../../components/DocTable.astro';
 
 ## Overview
@@ -202,3 +203,9 @@ Rules for the lists linked to the customer (each row added in the registration).
     ['Keywords', 'Up to 250 characters.'],
   ]}
 />
+
+## Rules read from the code
+
+Table generated from the system validators, with the field label and the error message shown on screen. It is refreshed whenever the rules are read again from the code; if any row above differs from this table, this table prevails.
+
+<RegrasDoCodigo telas={["cliente","telefone-de-cliente","contato-de-cliente","socio","dado-financeiro","observacao-do-cliente","anexo-de-cliente","endereco"]} lang="en" />

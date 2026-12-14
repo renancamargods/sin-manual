@@ -12,6 +12,7 @@ order: 1
 ---
 
 import Callout from '../../../../components/Callout.astro';
+import RegrasDoCodigo from '../../../../components/RegrasDoCodigo.astro';
 import DocTable from '../../../../components/DocTable.astro';
 
 ## Visão geral
@@ -201,3 +202,9 @@ Regras das listas vinculadas ao cliente (cada linha adicionada no cadastro).
     ['Palavras-chave', 'Até 250 caracteres.'],
   ]}
 />
+
+## Regras lidas do código
+
+Tabela gerada a partir dos validadores do sistema, com o rótulo e a mensagem de erro que aparecem na tela. É atualizada sempre que as regras são lidas de novo do código; se alguma linha acima divergir desta tabela, vale esta.
+
+<RegrasDoCodigo telas={["cliente","telefone-de-cliente","contato-de-cliente","socio","dado-financeiro","observacao-do-cliente","anexo-de-cliente","endereco"]} lang="pt" />

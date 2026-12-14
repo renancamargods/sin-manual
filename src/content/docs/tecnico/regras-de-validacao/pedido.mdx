@@ -12,6 +12,7 @@ order: 2
 ---
 
 import Callout from '../../../../components/Callout.astro';
+import RegrasDoCodigo from '../../../../components/RegrasDoCodigo.astro';
 import DocTable from '../../../../components/DocTable.astro';
 
 ## Visão geral
@@ -75,3 +76,9 @@ Toda a estrutura comercial é exigida — **FVE**: Diretoria, GNV, GR, GD e Cons
 <Callout type="info" title="Fora da política = aprovação, não erro">
 Um pedido válido ainda pode **não** ser aprovado direto: aplicar **desconto manual** em item sem política/contrato joga o pedido para **fora da política**, que exige aprovação. Isso é fluxo de aprovação, não erro de validação — ver [Aprovação de Pedidos - Sem Ignition](/tecnico/fluxos/aprovacao-de-pedidos-sem-ignition) e o [Motor de Crédito](/tecnico/fluxos/motor-de-credito).
 </Callout>
+
+## Regras lidas do código
+
+Tabela gerada a partir dos validadores do sistema, com o rótulo e a mensagem de erro que aparecem na tela. É atualizada sempre que as regras são lidas de novo do código; se alguma linha acima divergir desta tabela, vale esta.
+
+<RegrasDoCodigo telas={["pedido","pedido-complemento"]} lang="pt" />

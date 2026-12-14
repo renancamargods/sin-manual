@@ -13,6 +13,7 @@ order: 4
 ---
 
 import Callout from '../../../../../components/Callout.astro';
+import RegrasDoCodigo from '../../../../../components/RegrasDoCodigo.astro';
 import DocTable from '../../../../../components/DocTable.astro';
 
 ## Overview
@@ -76,3 +77,9 @@ When the **ZapSign integration** is enabled, the signature responsible is requir
     ['Signature responsible e-mail', 'Required, valid format and up to 150 characters.'],
   ]}
 />
+
+## Rules read from the code
+
+Table generated from the system validators, with the field label and the error message shown on screen. It is refreshed whenever the rules are read again from the code; if any row above differs from this table, this table prevails.
+
+<RegrasDoCodigo telas={["contrato"]} lang="en" />

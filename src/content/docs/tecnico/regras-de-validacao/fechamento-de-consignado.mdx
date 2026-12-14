@@ -12,6 +12,7 @@ order: 5
 ---
 
 import Callout from '../../../../components/Callout.astro';
+import RegrasDoCodigo from '../../../../components/RegrasDoCodigo.astro';
 import DocTable from '../../../../components/DocTable.astro';
 
 ## Visão geral
@@ -51,3 +52,9 @@ A mesma regra vale para o **Desconto Geral** da solicitação, o **desconto por 
     ['Casas decimais', 'No máximo 2 casas decimais.'],
   ]}
 />
+
+## Regras lidas do código
+
+Tabela gerada a partir dos validadores do sistema, com o rótulo e a mensagem de erro que aparecem na tela. É atualizada sempre que as regras são lidas de novo do código; se alguma linha acima divergir desta tabela, vale esta.
+
+<RegrasDoCodigo telas={["fechamento-de-consignado","item-fechamento-de-consignado"]} lang="pt" />

@@ -177,7 +177,7 @@ const regrasTela = (regrasData as Record<string, any[]>)[slug] ?? [];
       if (Array.isArray(r.faixa)) p.push(lang === 'en' ? `between ${r.faixa[0]} and ${r.faixa[1]}` : `entre ${r.faixa[0]} e ${r.faixa[1]}`);
       else {
         if (r.min != null) p.push((r.minInclusivo ? '≥ ' : '> ') + r.min);
-        if (r.max != null) p.push('≤ ' + r.max);
+        if (r.max != null) p.push((r.maxExclusivo ? '< ' : '≤ ') + r.max);
       }
       return p.join(' · ');
     }

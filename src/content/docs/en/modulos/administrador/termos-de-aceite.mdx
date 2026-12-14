@@ -1,0 +1,176 @@
+---
+section: modulos
+routeSlug: administrador/termos-de-aceite
+lang: en
+pageType: routine
+module: administrador
+moduleLabel: Administrator
+title: Acceptance Terms
+description: "Registration of the terms a person must accept (e.g., privacy/LGPD), with published versions, applicable person type, whether it is required and the display order."
+routineType: Registration
+permission: Yes
+impact: Defines which terms are shown for acceptance and which version is in force
+keywords: [acceptance terms, acceptance term, lgpd, privacy policy, statement of truthfulness, term version, current version, acceptance, required]
+tags: [modulo-administrador, cadastro]
+order: 40
+---
+
+import Callout from '../../../../../components/Callout.astro';
+import QuickCards from '../../../../../components/QuickCards.astro';
+import DocTable from '../../../../../components/DocTable.astro';
+import FaqAccordion from '../../../../../components/FaqAccordion.astro';
+import DocControl from '../../../../../components/DocControl.astro';
+
+## Overview
+
+The **Acceptance Terms** screen registers the terms that must be accepted (for example, the privacy/LGPD policy and the statement of truthfulness of the information). Each term has an **Identifier Code**, states which **person type** it applies to, whether it is **required**, in which **order** it appears and which is the **Current Version**. The text of the term lives in the **versions**: to change the content, a new version is published.
+
+<QuickCards
+  cards={[
+    { label: 'Purpose', title: 'Register terms', text: 'Defines the terms shown for acceptance and the version in force.' },
+    { label: 'Use', title: 'Term + versions', text: 'The term holds the rules; each version holds the content.' },
+    { label: 'Caution', title: 'Versions do not change', text: 'A published version cannot be changed; publish a new one.' },
+  ]}
+/>
+
+## When to use this screen
+
+- Register a new acceptance term.
+- Publish a new version of an existing term.
+- Activate or deactivate a term.
+- Check which version is in force and the change history.
+
+## How to access
+
+Administrator → Acceptance Terms
+
+## Screen structure
+
+<DocTable
+  headers={['Area', 'What it shows', 'Note']}
+  rows={[
+    ['Search', 'Filters to find terms.', 'Collapsed by default; click to open.'],
+    ['Results', 'List with Identifier Code, Title, Applicable Person Type, Required, Display Order, Current Version and Active.', 'Each row has the history, details and edit actions.'],
+    ['Form', 'Opened by the "New" button or by editing.', '"Save and Continue", "Save" and "Close" buttons.'],
+  ]}
+/>
+
+## Main fields
+
+### Search filters
+
+<DocTable
+  headers={['Field', 'What it is for']}
+  rows={[
+    ['Identifier Code', 'Filters by the term code.'],
+    ['Title', 'Filters by the term title.'],
+    ['Applicable Person Type', 'Individual, Company or Both.'],
+    ['Required', 'Yes or No.'],
+    ['Active', 'Yes or No.'],
+  ]}
+/>
+
+### Term registration
+
+<DocTable
+  headers={['Field', 'What it is for', 'Rule']}
+  rows={[
+    ['Identifier Code', 'Code that identifies the term (e.g., in the "Subject.Topic" pattern).', 'Required; up to 100 characters; cannot repeat and cannot be changed later.'],
+    ['Title', 'Name of the term shown in the list.', 'Required; up to 300 characters.'],
+    ['Description', 'Explains what the term refers to.', 'Up to 2000 characters.'],
+    ['Display Type', 'Individual or Grouped.', '—'],
+    ['Group', 'Group name, when the term is grouped.', 'Required for a grouped term; up to 100 characters.'],
+    ['Applicable Person Type', 'Individual, Company or Both.', '—'],
+    ['Display Order', 'Position in which the term appears.', '—'],
+    ['Required', 'Yes or No.', '—'],
+    ['Active', 'Yes or No.', '—'],
+  ]}
+/>
+
+### Term version
+
+<DocTable
+  headers={['Field', 'What it is for', 'Rule']}
+  rows={[
+    ['Version Number', 'Identifies the version.', 'Required; format 1, 1.0 or 1.0.0; must be greater than the last published version.'],
+    ['Version Title', 'Title of this version.', 'Up to 300 characters.'],
+    ['Summary of Changes', 'What changed in this version.', 'Up to 4000 characters.'],
+    ['Content (HTML) / File', 'The text of the term or its file.', 'You must fill in the content or attach the file; file up to 10 MB.'],
+    ['Effective From', 'From when the version is in force.', '—'],
+  ]}
+/>
+
+## Main flows
+
+1. **Register the term** — click **"New"**, fill in the data and save.
+2. **Publish the version** — use **"Publish new version"**, enter the version number and the content (or the file).
+3. **Follow up** — the **"Current Version"** column shows the version in force.
+4. **Deactivate** — when the term should no longer be shown, use **"Deactivate"**.
+
+## Main actions
+
+<DocTable
+  headers={['Action', 'When to use', 'Caution']}
+  rows={[
+    ['New', 'To register a term.', 'The Identifier Code cannot be changed later.'],
+    ['Publish new version', 'To change the content of a term.', 'The number must be greater than the last version.'],
+    ['Activate / Deactivate', 'To turn the term display on or off.', '—'],
+    ['History', 'To see the change log of the term.', '—'],
+  ]}
+/>
+
+## Main permissions
+
+<DocTable
+  headers={['Permission', 'Where it applies', 'Description']}
+  rows={[
+    ['Acceptance Terms', 'Access to the screen', 'Without permission, the system warns that you cannot access acceptance terms.'],
+  ]}
+/>
+
+## Important behaviors
+
+<Callout type="atencao" title="A published version does not change">
+Published versions cannot be changed. To change the content, publish a new version.
+</Callout>
+
+- A term that already has a published version **cannot be deleted**; deactivate it instead.
+
+## What the screen does not do
+
+- It does not record each person's acceptance: the term and its versions are kept here.
+
+## Common problems
+
+<DocTable
+  headers={['Problem', 'Possible cause', 'What to check']}
+  rows={[
+    ['"An acceptance term with this code already exists."', 'Repeated Identifier Code', 'Use another code or edit the existing term.'],
+    ['"The version number must be greater than the last published version."', 'Number equal to or lower than the current version', 'Check the "Current Version" column and enter a greater number.'],
+    ['"A term with published versions cannot be deleted. Deactivate it instead."', 'The term already had a published version', 'Use "Deactivate".'],
+    ['"The term file must have a maximum of 10 MB."', 'File too large', 'Reduce the file or use the text content.'],
+  ]}
+/>
+
+## FAQ
+
+<FaqAccordion
+  items={[
+    { question: 'How do I change the text of a term?', answer: 'By publishing a new version. Versions already published cannot be changed.' },
+    { question: 'Can I change the Identifier Code?', answer: 'No. Once saved, the term code cannot be changed.' },
+    { question: 'How do I take a term out of use?', answer: 'Deactivate the term. If it already had a published version, it cannot be deleted.' },
+  ]}
+/>
+
+## Document control
+
+<DocControl
+  signers={[
+    { role: 'Prepared by', name: 'Renan Camargo', date: '14/12/2026' },
+    { role: 'Reviewed by', name: 'To be defined', date: 'To be defined' },
+    { role: 'Approved by', name: 'To be defined', date: 'To be defined' },
+  ]}
+  versions={[
+    { version: '1.0', date: '14/12/2026', author: 'Renan Camargo', description: 'Initial release of the Acceptance Terms screen documentation.' },
+  ]}
+/>

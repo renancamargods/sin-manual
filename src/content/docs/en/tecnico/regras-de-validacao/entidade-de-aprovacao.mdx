@@ -13,6 +13,7 @@ order: 17
 ---
 
 import Callout from '../../../../../components/Callout.astro';
+import RegrasDoCodigo from '../../../../../components/RegrasDoCodigo.astro';
 import DocTable from '../../../../../components/DocTable.astro';
 
 ## Overview
@@ -28,3 +29,9 @@ Rules the **Approval Entity** requires to save, derived from the system validato
     ['Status', 'Required.'],
   ]}
 />
+
+## Rules read from the code
+
+Table generated from the system validators, with the field label and the error message shown on screen. It is refreshed whenever the rules are read again from the code; if any row above differs from this table, this table prevails.
+
+<RegrasDoCodigo telas={["entidade-de-aprovacao","etapa-de-aprovacao"]} lang="en" />
