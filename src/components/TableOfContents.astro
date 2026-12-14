@@ -11,11 +11,12 @@ interface Props {
 
 const { headings } = Astro.props;
 const items = headings.filter((h) => h.depth === 2);
+const titulo = Astro.url.pathname === '/en' || Astro.url.pathname.startsWith('/en/') ? 'On this page' : 'Nesta página';
 ---
 
 {items.length > 0 && (
-  <nav class="sticky top-24 hidden max-h-[calc(100vh-7rem)] w-56 flex-shrink-0 overflow-y-auto xl:block" aria-label="Nesta página">
-    <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-brand-muted">Nesta página</p>
+  <nav class="sticky top-24 hidden max-h-[calc(100vh-7rem)] w-56 flex-shrink-0 overflow-y-auto xl:block" aria-label={titulo}>
+    <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-brand-muted">{titulo}</p>
     <ul class="space-y-2 border-l border-brand-line text-sm">
       {items.map((h) => (
         <li>

@@ -19,6 +19,7 @@ const modulesHref = isEn ? '/en#modulos' : '/#modulos';
 const ptHref = isEn ? path.replace(/^\/en/, '') || '/' : path;
 const enHref = isEn ? path : `/en${path === '/' ? '' : path}`;
 
+const logoAlt = isEn ? 'S.I.N. — User Manual' : 'S.I.N. — Manual do Usuário';
 const flagBase = 'text-base leading-none transition';
 ---
 
@@ -37,8 +38,8 @@ const flagBase = 'text-base leading-none transition';
       </button>
     )}
 
-    <a href={homeHref} class="flex flex-shrink-0 items-center" aria-label="S.I.N. — Manual do Usuário">
-      <img src="/logo-sin.png" alt="S.I.N. — Manual do Usuário" class="h-9 w-auto sm:h-10" width="430" height="160" />
+    <a href={homeHref} class="flex flex-shrink-0 items-center" aria-label={logoAlt}>
+      <img src={isEn ? '/logo-sin-en.png' : '/logo-sin.png'} alt={logoAlt} class="h-9 w-auto sm:h-10" width="430" height="160" />
     </a>
 
     <div class="mx-auto hidden max-w-md flex-1 md:block">

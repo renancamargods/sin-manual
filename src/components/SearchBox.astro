@@ -6,7 +6,8 @@ interface Props {
   placeholder?: string;
 }
 
-const { size = 'md', placeholder = 'Buscar tela, módulo ou dúvida frequente...' } = Astro.props;
+const isEn = Astro.url.pathname === '/en' || Astro.url.pathname.startsWith('/en/');
+const { size = 'md', placeholder = isEn ? 'Search screen, module or FAQ...' : 'Buscar tela, módulo ou dúvida frequente...' } = Astro.props;
 ---
 
 <div class="relative w-full" data-search>
